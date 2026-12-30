@@ -440,6 +440,8 @@ class ProviderApiClient {
     internal fun friendlyNetworkError(raw: String?): String {
         val value = raw.orEmpty().lowercase()
         return when {
+            "cleartext" in value -> "Android blocked unencrypted HTTP for this host. Use an HTTPS Base URL."
+            "ssl" in value || "tls" in value || "certificate" in value -> "Secure connection failed. Check the URL scheme, port and server certificate."
             "unable to resolve host" in value || "no address associated" in value || "unknownhost" in value ->
                 "Server not found. Check the Base URL."
             "timeout" in value || "timed out" in value -> "Server took too long. Try again."

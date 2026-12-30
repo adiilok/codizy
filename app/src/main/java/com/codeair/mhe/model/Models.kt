@@ -118,6 +118,14 @@ fun defaultDshApiForProvider(kind: ProviderKind): String = when (kind) {
     else -> "anthropic-messages"
 }
 
+/** Keep the version and any proxy prefix; clients append their own operation. */
+fun customGatewayBase(input: String): String {
+    val url = input.trim().trimEnd('/')
+    val suffix = listOf("/chat/completions", "/v1/models", "/v1/responses")
+        .firstOrNull { url.endsWith(it, ignoreCase = true) } ?: return input
+    return url.dropLast(if (suffix.startsWith("/v1/")) suffix.length - 3 else suffix.length)
+}
+
 /**
  * Best-effort protocol choice for a user-entered custom gateway URL.
  * The picker remains editable because a URL alone cannot prove a gateway's wire format.
@@ -126,6 +134,7 @@ fun inferredDshApiForUrl(baseUrl: String): String {
     val normalized = baseUrl.trim().trimEnd('/').lowercase(Locale.ROOT)
     return when {
         normalized.endsWith("/responses") -> "openai-responses"
+        normalized.endsWith("/chat/completions") || normalized.endsWith("/v1/models") -> "openai-completions"
         "/anthropic" in normalized || "api.anthropic.com" in normalized -> "anthropic-messages"
         normalized.endsWith("/v1") -> "openai-completions"
         else -> "anthropic-messages"

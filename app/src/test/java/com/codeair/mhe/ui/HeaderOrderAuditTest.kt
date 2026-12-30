@@ -75,7 +75,7 @@ class HeaderOrderAuditTest {
                 startup.indexOf("contentDescription = \"Toggle theme\""),
         )
 
-        val providerStart = pocket.indexOf("private fun ProviderSetupScreen(")
+        val providerStart = pocket.indexOf("fun ProviderSetupScreen(")
         val provider = pocket.substring(providerStart, pocket.indexOf("Scaffold(", providerStart + 10) + 4000)
         assertTrue(
             provider.indexOf("Icons.AutoMirrored.Filled.ArrowBack, \"Back\"") <

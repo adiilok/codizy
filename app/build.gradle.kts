@@ -25,7 +25,7 @@ val hasUploadSigning = listOf(
     uploadKeyAlias,
     uploadKeyPassword,
 ).all { !it.isNullOrBlank() }
-val appVersionName = providers.gradleProperty("appVersionName").orNull ?: "3.6.1"
+val appVersionName = providers.gradleProperty("appVersionName").orNull ?: "3.6.2"
 // App-only releases reuse the verified archives from the runtime release.
 val runtimeReleaseBaseUrl =
     "https://github.com/adiilok/codizy/releases/download/v3.6.0"
@@ -95,7 +95,7 @@ android {
         targetSdk = if (playBuild) 36 else 28
         // Keep literal defaults so F-Droid's static manifest parser can detect
         // the tagged release. Gradle properties may still override Play builds.
-        versionCode = 110
+        versionCode = 111
         versionName = appVersionName
         providers.gradleProperty("appVersionCode").orNull?.toIntOrNull()?.let { versionCode = it }
 

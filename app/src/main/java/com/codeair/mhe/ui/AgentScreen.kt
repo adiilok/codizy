@@ -125,6 +125,7 @@ import com.codeair.mhe.model.ProviderProfile
 import com.codeair.mhe.model.RoleAgent
 import com.codeair.mhe.model.defaultDshApiForProvider
 import com.codeair.mhe.model.inferredDshApiForUrl
+import com.codeair.mhe.model.customGatewayBase
 import com.codeair.mhe.model.providersForAgent
 import com.codeair.mhe.network.ConnectionValidation
 import com.codeair.mhe.network.DiscoveredModel
@@ -1131,7 +1132,7 @@ fun AgentScreen(
                                     statusProviderMessage = null
                                 },
                                 onBaseUrl = {
-                                    baseUrl = it
+                                    baseUrl = if (selectedKind == ProviderKind.CUSTOM) customGatewayBase(it) else it
                                     // v3.5.11: infer the gateway protocol from the
                                     // URL for Custom API on every agent.
                                     if (selectedKind == ProviderKind.CUSTOM) {
@@ -2189,6 +2190,9 @@ private fun AgentProviderCard(
                                     enabled = openRouterProviderOrder.isNotBlank(),
                                 )
                             }
+                        }
+                        if (baseUrl.trim().startsWith("http://", ignoreCase = true)) {
+                            Text("HTTP sends your API key and messages without encryption. Use HTTPS when available.", color = MaterialTheme.colorScheme.error)
                         }
                         // v3.5.11: same picker fix as setup. Custom API
                         // shows the gateway protocol picker on every agent.

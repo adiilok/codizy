@@ -11,6 +11,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import com.codeair.mhe.model.AgentKind
 import com.codeair.mhe.model.ExecutionMode
 import com.codeair.mhe.model.Project
+import com.codeair.mhe.model.ProviderProfile
+import com.codeair.mhe.model.ProviderKind
+import com.codeair.mhe.network.ConnectionValidation
 import com.codeair.mhe.ui.theme.PocketTheme
 import java.io.File
 import org.junit.*
@@ -24,6 +27,32 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeskRenderTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test fun customGatewayPasteValidatesAndSavesSameBase() {
+        var validated: ProviderProfile? = null
+        var saved: ProviderProfile? = null
+        ui.setContent {
+            PocketTheme {
+                ProviderSetupScreen(
+                    initial = ProviderProfile(ProviderKind.CUSTOM, "", ""), onboarding = true,
+                    onDiscover = { _, _ -> error("Explicit model should validate directly") },
+                    onValidate = { profile, _, _ -> validated = profile; ConnectionValidation.Success("OK") },
+                    onSave = { profile, _ -> saved = profile }, onSelectAgent = {},
+                )
+            }
+        }
+        val base = "http://api.mghus.top:8317/v1"
+        ui.onNodeWithText("Base URL").performScrollTo().performTextReplacement("$base/chat/completions/")
+        ui.onNodeWithText("API key").performScrollTo().performTextReplacement("test-only")
+        ui.onNodeWithText("Model name").performScrollTo().performTextReplacement("gpt-6.3-astra")
+        ui.onNodeWithText("Continue").performScrollTo().performClick()
+        ui.runOnIdle {
+            Assert.assertEquals(base, validated?.baseUrl)
+            Assert.assertEquals("openai-completions", validated?.dshApi)
+            Assert.assertEquals("gpt-6.3-astra", validated?.model)
+            Assert.assertEquals(validated, saved)
+        }
+    }
 
     @Test @Config(qualifiers = "w390dp-h820dp-notnight-mdpi") fun setup() {
         org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))

@@ -301,6 +301,7 @@ import com.codeair.mhe.model.QueuedPrompt
 import com.codeair.mhe.model.ProviderKind
 import com.codeair.mhe.model.ProviderProfile
 import com.codeair.mhe.model.inferredDshApiForUrl
+import com.codeair.mhe.model.customGatewayBase
 import com.codeair.mhe.model.providersForAgent
 import com.codeair.mhe.model.agentForProvider
 import com.codeair.mhe.model.allAgentChoices
@@ -3350,7 +3351,7 @@ private fun QuickTerminalSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProviderSetupScreen(
+internal fun ProviderSetupScreen(
     initial: ProviderProfile,
     onboarding: Boolean,
     agentKind: AgentKind = AgentKind.CLAUDE_CODE,
@@ -3485,7 +3486,7 @@ private fun ProviderSetupScreen(
                     dshApi = dshApi,
                     apiKey = apiKey,
                     onBaseUrl = {
-                        baseUrl = it
+                        baseUrl = if (selected == ProviderKind.CUSTOM) customGatewayBase(it) else it
                         // v3.5.11: infer the gateway protocol from the URL
                         // for Custom API on every agent, not just DeepSeek
                         // Harness. An OpenAI-compatible URL must not keep
@@ -4016,6 +4017,9 @@ private fun ProviderCredentialsStep(
                         label = { Text("Base URL") },
                         supportingText = {
                             if (provider.fixedBaseUrl) Text("Fixed by ${provider.title}")
+                            else if (baseUrl.trim().startsWith("http://", ignoreCase = true)) {
+                                Text("HTTP sends your API key and messages without encryption. Use HTTPS when available.", color = MaterialTheme.colorScheme.error)
+                            }
                         },
                         readOnly = provider.fixedBaseUrl,
                         enabled = !provider.fixedBaseUrl,
@@ -4028,11 +4032,11 @@ private fun ProviderCredentialsStep(
                     // OpenAI-compatible endpoint previously had no picker
                     // at all, so it always validated as anthropic-messages.
                     if ((provider == ProviderKind.CUSTOM || (agentKind == AgentKind.DEEPSEEK_HARNESS && provider in DSH_PROTOCOL_PROVIDERS)) && !provider.fixedProtocol) {
-                        DshApiProtocolPicker(selected = dshApi, onSelected = { onDshApi(it); status = null; customVerified = false })
+                        DshApiProtocolPicker(selected = dshApi, onSelected = { onDshApi(it); status = null; statusDetails = null; models = emptyList(); customVerified = false })
                     }
                     OutlinedTextField(
                         apiKey,
-                        { onApiKey(it); status = null; statusDetails = null; customVerified = false },
+                        { onApiKey(it.trim()); status = null; statusDetails = null; models = emptyList(); customVerified = false },
                         label = { Text("API key") },
                         placeholder = { Text(if (hasStoredSecret) "Saved securely — leave blank to keep it" else "Enter your API key") },
                         supportingText = {

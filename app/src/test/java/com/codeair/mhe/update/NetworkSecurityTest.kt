@@ -71,5 +71,9 @@ class NetworkSecurityTest {
         assertTrue(baseConfigs.length > 0)
         val permitted = baseConfigs.item(0).attributes.getNamedItem("cleartextTrafficPermitted")?.nodeValue
         assertEquals("false", permitted)
+        val domains = doc.getElementsByTagName("domain")
+        val gateway = (0 until domains.length).map { domains.item(it) }.single { it.textContent == "api.mghus.top" }
+        assertEquals("false", gateway.attributes.getNamedItem("includeSubdomains").nodeValue)
+        assertEquals("true", gateway.parentNode.attributes.getNamedItem("cleartextTrafficPermitted").nodeValue)
     }
 }
