@@ -1,6 +1,10 @@
 package com.codeair.mhe.ui
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
@@ -29,6 +33,29 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeskRenderTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test @Config(qualifiers = "w840dp-h860dp-notnight-mdpi") fun resizeKeepsDraftAndNavigation() {
+        var width by mutableIntStateOf(360)
+        ui.setContent {
+            PocketTheme {
+                Box(Modifier.size(width.dp, if (width == 360) 800.dp else 320.dp)) {
+                    AdaptiveDesk(listOf("Home", "Settings"), "Home", { it }, { Icons.Default.Home }, {}) {
+                        HomeScreen(onProjects = {}, onTerminal = {}, onResumeProject = {},
+                            executionMode = ExecutionMode.BUILD, projectName = "Test", branch = "main",
+                            agentKind = AgentKind.CLAUDE_CODE, modelName = "", onOpenDrawer = {},
+                            onNewProject = {}, onStartPrompt = {})
+                    }
+                }
+            }
+        }
+        ui.onNode(hasSetTextAction()).performTextInput("keep this draft")
+        for (next in listOf(800, 550, 360)) {
+            ui.runOnIdle { width = next }
+            ui.onNodeWithText("keep this draft").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Send").assertIsDisplayed()
+            ui.onNode(hasText("Settings") or hasContentDescription("Settings")).assertIsDisplayed()
+        }
+    }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         lateinit var view: android.view.View
@@ -131,6 +158,7 @@ class DeskRenderTest {
     }
 
     @Test @Config(qualifiers = "w360dp-h800dp-notnight-mdpi") fun phone() = render("phone")
+    @Test @Config(qualifiers = "w800dp-h360dp-land-notnight-mdpi") fun landscape() = render("landscape")
     @Test @Config(qualifiers = "w320dp-h640dp-notnight-mdpi") fun cover() = render("cover")
     @Test @Config(qualifiers = "w800dp-h900dp-notnight-mdpi") fun unfolded() = render("unfolded")
     @Test @Config(qualifiers = "w1200dp-h800dp-land-notnight-mdpi") fun tablet() = render("tablet")
@@ -168,7 +196,8 @@ class DeskRenderTest {
         File("build/screens/$name.png").apply { parentFile.mkdirs() }.outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
-        ui.onNodeWithText("Terminal").performClick()
+        if (name == "landscape") ui.onNodeWithText("Resume").assertIsDisplayed()
+        ui.onNodeWithText("Terminal").performScrollTo().performClick()
         ui.runOnIdle { Assert.assertTrue(terminal) }
         ui.onNodeWithText("Review my repo").performScrollTo().performClick()
         ui.onNodeWithText("Review my repository", substring = true).assertExists()

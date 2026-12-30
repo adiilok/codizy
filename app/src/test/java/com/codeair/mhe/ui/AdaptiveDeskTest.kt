@@ -7,7 +7,8 @@ class AdaptiveDeskTest {
     @Test fun phoneCoverSplitAndTablet() {
         assertEquals(DeskMode.DOCK, deskMode(320f, 700f, false))
         assertEquals(DeskMode.FOCUS, deskMode(390f, 820f, true))
-        assertEquals(DeskMode.FOCUS, deskMode(550f, 390f, false))
+        assertEquals(DeskMode.RAIL, deskMode(550f, 390f, false))
+        assertEquals(DeskMode.DOCK, deskMode(320f, 390f, false))
         assertEquals(DeskMode.RAIL, deskMode(600f, 800f, false))
         assertEquals(DeskMode.RAIL, deskMode(840f, 390f, true))
         assertEquals(DeskMode.SIDEBAR, deskMode(1280f, 800f, false))

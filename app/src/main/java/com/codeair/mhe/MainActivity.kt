@@ -25,7 +25,8 @@ class MainActivity : ComponentActivity() {
         val language = runCatching { AppPreferences(newBase).appLanguage }.getOrDefault("en")
         val locale = if (language == "hi") Locale("hi") else Locale.ENGLISH
         Locale.setDefault(locale)
-        val config = Configuration(newBase.resources.configuration)
+        // Only override locale so window size and orientation can update in place.
+        val config = Configuration()
         config.setLocale(locale)
         super.attachBaseContext(newBase.createConfigurationContext(config))
     }

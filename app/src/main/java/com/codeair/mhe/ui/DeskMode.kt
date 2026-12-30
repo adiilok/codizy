@@ -5,7 +5,8 @@ internal enum class DeskMode { FOCUS, DOCK, RAIL, SIDEBAR }
 internal fun deskMode(width: Float, height: Float, typing: Boolean) = when {
     width >= 1024 -> DeskMode.SIDEBAR
     width >= 600 -> DeskMode.RAIL
-    typing || height < 440 -> DeskMode.FOCUS
+    typing -> DeskMode.FOCUS
+    height < 440 && width > height -> DeskMode.RAIL
     else -> DeskMode.DOCK
 }
 

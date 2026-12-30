@@ -45,7 +45,7 @@ internal fun RuntimeStrip(ready: Boolean, terminal: () -> Unit) {
 
 @Composable
 internal fun LaunchDesk(projectName: String?, branch: String?, onResume: () -> Unit, onProjects: () -> Unit,
-    onQuick: () -> Unit, onNew: () -> Unit, suggest: (String) -> Unit) {
+    onQuick: () -> Unit, onNew: () -> Unit, compact: Boolean, runtime: @Composable () -> Unit, suggest: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 640.dp
@@ -53,7 +53,16 @@ internal fun LaunchDesk(projectName: String?, branch: String?, onResume: () -> U
         val launch: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, colors.outlineVariant)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (compact && !narrow) Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(projectName ?: "Quick Project", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (projectName != null && !branch.isNullOrBlank()) Text(branch, color = colors.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Button(onClick = if (projectName == null) onQuick else onResume, modifier = Modifier.heightIn(min = 48.dp), shape = MaterialTheme.shapes.small) {
+                            Text(if (projectName == null) "Start" else "Resume")
+                        }
+                    } else Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (projectName == null) "GET STARTED" else "CONTINUE SESSION", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                         Text(projectName ?: "Quick Project", style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (projectName == null) Text("Start now, name it later.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
@@ -74,6 +83,7 @@ internal fun LaunchDesk(projectName: String?, branch: String?, onResume: () -> U
                     TextButton(onClick = onProjects) { Text("Projects", color = colors.onSurface) }
                     TextButton(onClick = onNew) { Text("+ New project", color = colors.onSurface) }
                 }
+                if (compact) runtime()
             }
         }
         val ideas: @Composable () -> Unit = {

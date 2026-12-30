@@ -39,7 +39,7 @@ internal fun FoldSafeWindow(activity: Activity, content: @Composable () -> Unit)
                 right = if (vertical && gap > 0) gap.toDp() else 0.dp,
                 top = if (!vertical && gap < 0) (-gap).toDp() else 0.dp,
                 bottom = if (!vertical && gap > 0) gap.toDp() else 0.dp,
-            )) { content() }
+            ).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) { content() }
         }
     }
 }
@@ -56,16 +56,17 @@ internal fun <T> AdaptiveDesk(
         val expanded = mode == DeskMode.SIDEBAR
         Row(Modifier.fillMaxSize()) {
             if (expanded || mode == DeskMode.RAIL) {
-                Column(Modifier.width(if (expanded) 216.dp else 86.dp).fillMaxHeight()
-                    .background(colors.surface).safeDrawingPadding().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 6.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val shortRail = !expanded && this@BoxWithConstraints.maxHeight < 440.dp
+                Column(Modifier.width(if (expanded) 216.dp else if (shortRail) 60.dp else 86.dp).fillMaxHeight()
+                    .background(colors.surface).systemBarsPadding().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp, vertical = if (shortRail) 2.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (shortRail) 0.dp else 4.dp)) {
                     if (expanded) Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         DeskLogo()
                         Text("Codizy", Modifier.padding(start = 10.dp), color = colors.onSurface,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                     destinations.forEach { item ->
-                        DockItem(title(item), icon(item), item == selected, expanded, Modifier.fillMaxWidth()) { select(item) }
+                        DockItem(title(item), icon(item), item == selected, expanded, Modifier.fillMaxWidth(), shortRail) { select(item) }
                     }
                     if (expanded) extra()
                 }
@@ -105,7 +106,7 @@ internal fun <T> AdaptiveDesk(
 private fun DockItem(label: String, icon: ImageVector, active: Boolean, expanded: Boolean, modifier: Modifier, compact: Boolean = false, click: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val tint by androidx.compose.animation.animateColorAsState(if (active) com.codeair.mhe.ui.theme.CalmColors.Accent else colors.onSurfaceVariant, label = "navigation tint")
-    val item = modifier.heightIn(min = 50.dp).background(if (active && expanded) colors.primaryContainer else colors.surface, RoundedCornerShape(16.dp))
+    val item = modifier.heightIn(min = if (compact) 48.dp else 50.dp).background(if (active && expanded) colors.primaryContainer else colors.surface, RoundedCornerShape(16.dp))
         .selectable(active, role = Role.Tab, onClick = click).padding(vertical = 5.dp)
     if (expanded) {
         Row(item.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

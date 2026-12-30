@@ -4279,6 +4279,8 @@ internal fun HomeScreen(
     onOpenSettings: () -> Unit = {},
 ) {
     var prompt by draft
+    val shortWindow = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440
+    val compactTyping = shortWindow && WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     var showYouTubeBrief by rememberSaveable { mutableStateOf(false) }
     if (showYouTubeBrief) {
@@ -4338,9 +4340,12 @@ internal fun HomeScreen(
                 modifier = Modifier.weight(1f).widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("Local-first AI development on your phone.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                RuntimeStrip(runtimeReady, onTerminal)
-                LaunchDesk(projectName, branch, onResumeProject, onProjects, onNewChat, onNewProject) { suggestion ->
+                if (!shortWindow) {
+                    Text("Local-first AI development on your phone.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    RuntimeStrip(runtimeReady, onTerminal)
+                }
+                LaunchDesk(projectName, branch, onResumeProject, onProjects, onNewChat, onNewProject, shortWindow,
+                    runtime = { RuntimeStrip(runtimeReady, onTerminal) }) { suggestion ->
                     prompt = suggestion
                     focus.requestFocus()
                 }
@@ -4360,7 +4365,7 @@ internal fun HomeScreen(
                 }
                 Spacer(Modifier.height(4.dp))
             }
-            Row(Modifier.widthIn(max = 960.dp).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!compactTyping) Row(Modifier.widthIn(max = 960.dp).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).clickable(onClick = onAgent).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Forum, null, Modifier.size(17.dp), colors.onSurfaceVariant)
                     Text(listOf(agentKind.title, modelName).filter { it.isNotBlank() }.distinct().joinToString("  ·  "),
@@ -4400,7 +4405,7 @@ internal fun HomeScreen(
                         value = prompt,
                         onValueChange = { prompt = it },
                         modifier = Modifier.weight(1f).focusRequester(focus).padding(horizontal = 4.dp).heightIn(min = 24.dp),
-                        maxLines = 4,
+                        maxLines = if (shortWindow) 2 else 4,
                         textStyle = TextStyle(
                             color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 15.sp,
@@ -7916,6 +7921,7 @@ private fun ChatTab(
     var inputFocused by remember { mutableStateOf(false) }
     var inputLineCount by remember { mutableStateOf(1) }
     var inputSectionHeight by remember { mutableStateOf(0.dp) }
+    val shortChat = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440
     val density = LocalDensity.current
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     var toolsMenuHeightPx by remember { mutableStateOf(0) }
@@ -8791,7 +8797,7 @@ private fun ChatTab(
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 4.dp)
-                                .heightIn(min = 24.dp, max = 150.dp)
+                                .heightIn(min = 24.dp, max = if (shortChat) 48.dp else 150.dp)
                                 .onFocusChanged { inputFocused = it.isFocused },
                             maxLines = if (inputFocused) Int.MAX_VALUE else 1,
                             textStyle = TextStyle(
