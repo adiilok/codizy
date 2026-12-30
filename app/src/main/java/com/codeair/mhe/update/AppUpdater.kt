@@ -80,6 +80,7 @@ class AppUpdater(
                     checkStandardManifest(manifestUrl)
                 }
                 if (update != null) return AppUpdateCheckResult.Available(update)
+                return AppUpdateCheckResult.UpToDate
             } catch (e: Throwable) {
                 // Try the next URL; if nothing answers, the failure below
                 // is reported instead of masquerading as "up to date".

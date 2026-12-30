@@ -84,6 +84,11 @@ internal const val MAX_RUNTIME_ARCHIVE_ENTRIES = 1_000_000
 internal const val MAX_RUNTIME_ARCHIVE_FILE_BYTES = 1_073_741_824L
 internal const val EXTRACTION_TIMEOUT_MS = 1_800_000L
 
+internal fun runtimeAssetPrefix(id: String): String? = when (id) {
+    "core", "python", "android", "cpp", "php" -> "codizy-$id-arm64-"
+    else -> null
+}
+
 /**
  * Normalizes a stored Android tools version to the bundle version it
  * compares against. First-setup installs wrote a composite marker
@@ -257,6 +262,10 @@ class RuntimeInstaller(private val context: Context) {
         if (!File(rootfs, "usr/bin/bash").exists()) add("Core runtime files are missing")
         if (rootfsMarker.readTextOrNull() != ROOTFS_VERSION) add("Core runtime version is out of date")
         if (!File(rootfs, "usr/local/bin/node").exists()) add("Node.js is missing from the core runtime")
+        if (!File(rootfs, "usr/bin/git").exists()) add("Git is missing from the core runtime")
+        if (!isSupportedCoreToolsVersion() && languageToolsMarker.readTextOrNull() != LANGUAGE_TOOLS_VERSION) {
+            add("Core tools need an update")
+        }
         if (!coreReadyMarker.exists()) add("Core runtime setup did not finish")
     }
 
@@ -326,21 +335,18 @@ class RuntimeInstaller(private val context: Context) {
         // extraction, backup/restore round-trip). Without this, such a core
         // passes isInstalled() yet fails initializeExisting() forever, and
         // Retry never re-enters setup. When the bits cannot be restored,
-        // drop the rootfs marker so the extraction below rebuilds the core
+        // rebuild the core without invalidating the live marker first
         // from the bundle (offline: embedded, online: re-downloaded); the
         // staged swap keeps a backup, and agents/stacks reinstall after,
         // exactly as on a rootfs version upgrade.
         val coreBinaries = listOf(
+            File(rootfs, "usr/bin/env"),
             File(rootfs, "usr/bin/bash"),
             File(rootfs, "usr/local/bin/node"),
             File(rootfs, "usr/bin/git"),
         )
-        repairCoreExecBits(coreBinaries)
-        if (coreBinaries.any { it.exists() && !it.canExecute() }) {
-            rootfsMarker.delete()
-        }
-
-        if (!File(rootfs, "usr/bin/bash").exists() || rootfsMarker.readTextOrNull() != ROOTFS_VERSION) {
+        if (!repairCoreExecBits(coreBinaries) || rootfsMarker.readTextOrNull() != ROOTFS_VERSION ||
+            !ensureRootfsCompatibilityLinks()) {
             onProgress(RuntimeInstallProgress("Preparing the private development runtime", 0.03f))
             val archive = obtainRuntimeBundle(
                 CORE_BUNDLE,
@@ -1275,14 +1281,7 @@ class RuntimeInstaller(private val context: Context) {
             return if (cleanExpected == null || fallbackBundle?.version == cleanExpected) fallbackBundle else null
         }
 
-        val prefix = when (id) {
-            "core" -> "mhe-core-arm64-"
-            "python" -> "mhe-python-arm64-"
-            "android" -> "mhe-android-arm64-"
-            "cpp" -> "codizy-cpp-arm64-"
-            "php" -> "codizy-php-arm64-"
-            else -> return null
-        }
+        val prefix = runtimeAssetPrefix(id) ?: return null
 
         val releases = runCatching {
             JSONArray(fetchText("https://api.github.com/repos/adiilok/codizy/releases?per_page=30"))
@@ -3516,7 +3515,7 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         return file
     }
 
-    private suspend fun downloadVerified(
+    internal suspend fun downloadVerified(
         url: String,
         destination: File,
         expectedChecksum: String,
@@ -3541,12 +3540,13 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
             attempt++
             val bytesBefore = temporary.takeIf(File::isFile)?.length() ?: 0L
             try {
-                downloadOnce(url, temporary, maxBytes, onBytes)
+                val rangeRejected = downloadOnce(url, temporary, maxBytes, onBytes)
                 val actual = digest(temporary, algorithm)
                 if (!actual.equals(expectedChecksum, ignoreCase = true)) {
                     // Fail closed: an unverified bundle must never be renamed
                     // into place, extracted, or executed.
-                    runCatching { temporary.delete() }
+                    check(temporary.delete()) { "Could not discard invalid partial download" }
+                    if (rangeRejected) throw java.io.IOException("Stale partial download; restarting")
                     error("Bundle checksum mismatch: expected $expectedChecksum, got $actual. Unverified bundle discarded.")
                 }
                 destination.delete()
@@ -3577,7 +3577,7 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         temporary: File,
         maxBytes: Long,
         onBytes: suspend (downloaded: Long, total: Long) -> Unit,
-    ) {
+    ): Boolean {
         var existing = temporary.takeIf(File::isFile)?.length() ?: 0L
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 20_000
@@ -3592,6 +3592,9 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         if (existing > 0L) connection.setRequestProperty("Range", "bytes=$existing-")
         activeDownloadConnections.add(connection)
         try {
+            // A process kill after the final byte can leave a complete .part file.
+            // Let the caller verify it before discarding a large download.
+            if (existing > 0 && connection.responseCode == 416) return true
             check(connection.responseCode in 200..299) { "Download failed with HTTP ${connection.responseCode}" }
             existing = downloadResumeOffset(existing, connection.responseCode)
             val resumed = existing > 0L
@@ -3624,6 +3627,7 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
                     if (lastReported != downloaded) onBytes(downloaded, total)
                 }
             }
+            return false
         } finally {
             activeDownloadConnections.remove(connection)
             connection.disconnect()
