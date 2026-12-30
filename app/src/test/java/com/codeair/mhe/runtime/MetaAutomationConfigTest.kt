@@ -84,11 +84,12 @@ class MetaAutomationConfigTest {
 
     @Test
     fun `onboard answers json carries chromix bridge and safety`() {
-        val json = MetaAutomationConfig().buildOnboardAnswersJson("http://127.0.0.1:9232")
+        val json = MetaAutomationConfig(founderName = "Example", threadsUsername = "example_user")
+            .buildOnboardAnswersJson("http://127.0.0.1:9232")
         assertTrue(json.startsWith("{"))
         assertTrue(json.endsWith("}"))
-        assertTrue(json.contains("\"founderName\":\"\""))
-        assertTrue(json.contains("\"threadsUsername\":\"\""))
+        assertTrue(json.contains("\"founderName\":\"Example\""))
+        assertTrue(json.contains("\"threadsUsername\":\"example_user\""))
         assertTrue(json.contains("\"type\":\"chromix\""))
         assertTrue(json.contains("\"cdpUrl\":\"http://127.0.0.1:9232\""))
         assertTrue(json.contains("\"dryRun\":true"))

@@ -25,6 +25,33 @@ import org.robolectric.annotation.GraphicsMode
 class DeskRenderTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test @Config(qualifiers = "w390dp-h820dp-notnight-mdpi") fun setup() {
+        org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        val originalArch = System.setProperty("os.arch", "aarch64")
+        try {
+        lateinit var view: android.view.View
+        var install = false
+        ui.setContent {
+            view = LocalView.current
+            PocketTheme {
+                RuntimeSetupPromptScreen(selectedStacks = emptySet(), selectedAgent = AgentKind.CUSTOM,
+                    initialStep = 4, onToggleStack = {}, onDownload = { install = true })
+            }
+        }
+        ui.onNodeWithText("Set up Codizy").assertIsDisplayed()
+        ui.onNodeWithText("13 MB").assertIsDisplayed()
+        ui.onNodeWithText("82 MB").assertIsDisplayed()
+        val image = ui.runOnIdle { view.drawToBitmap() }
+        File("build/screens/setup.png").apply { parentFile.mkdirs() }.outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        ui.onNodeWithText("Install Codizy").performClick()
+        ui.runOnIdle { Assert.assertTrue(install) }
+        } finally {
+            System.setProperty("os.arch", originalArch)
+        }
+    }
+
     @Test @Config(qualifiers = "w360dp-h800dp-night-mdpi") fun phone() = render("phone")
     @Test @Config(qualifiers = "w320dp-h640dp-night-mdpi") fun cover() = render("cover")
     @Test @Config(qualifiers = "w800dp-h900dp-notnight-mdpi") fun unfolded() = render("unfolded")

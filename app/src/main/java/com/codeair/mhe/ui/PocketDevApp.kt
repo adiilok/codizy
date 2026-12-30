@@ -1310,7 +1310,7 @@ private fun getDevStackVisuals(stack: DevStack): DevStackVisuals = when (stack) 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RuntimeSetupPromptScreen(
+internal fun RuntimeSetupPromptScreen(
     selectedStacks: Set<DevStack>,
     selectedAgent: AgentKind = AgentKind.CLAUDE_CODE,
     selectedProvider: ProviderKind = ProviderKind.CUSTOM,
@@ -1358,7 +1358,7 @@ private fun RuntimeSetupPromptScreen(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(scrollState),
         ) {
             OnboardingLogo()
-            Text("STEP $step OF 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("STEP $step OF 5", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.height(8.dp))
             when (step) {
                 1 -> {
