@@ -1,0 +1,84 @@
+package com.codeair.mhe.ui
+
+import android.graphics.Bitmap
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.drawToBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.codeair.mhe.model.AgentKind
+import com.codeair.mhe.model.ExecutionMode
+import com.codeair.mhe.model.Project
+import com.codeair.mhe.ui.theme.PocketTheme
+import java.io.File
+import org.junit.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DeskRenderTest {
+    @get:Rule val ui = createComposeRule()
+
+    @Test @Config(qualifiers = "w360dp-h800dp-night-mdpi") fun phone() = render("phone")
+    @Test @Config(qualifiers = "w320dp-h640dp-night-mdpi") fun cover() = render("cover")
+    @Test @Config(qualifiers = "w800dp-h900dp-notnight-mdpi") fun unfolded() = render("unfolded")
+    @Test @Config(qualifiers = "w1200dp-h800dp-land-night-mdpi") fun tablet() = render("tablet")
+
+    private fun render(name: String) {
+        val icons = listOf(Icons.Default.Home, Icons.Default.Folder, Icons.Default.SmartToy,
+            Icons.Default.Extension, Icons.Default.Bolt, Icons.Default.Settings)
+        val labels = listOf("Home", "Projects", "Agent", "Skills", "Tricks", "Settings")
+        var terminal = false
+        val recent = listOf("Weather dashboard", "Notes API", "Portfolio").mapIndexed { index, title ->
+            Project(name = title, description = "", language = listOf("Kotlin", "Python", "TypeScript")[index], updatedAtMillis = System.currentTimeMillis() - (index + 1) * 3600000L)
+        }
+        lateinit var view: android.view.View
+        ui.setContent {
+            view = LocalView.current
+            PocketTheme {
+                var selected by remember { mutableIntStateOf(0) }
+                var mode by remember { mutableStateOf(ExecutionMode.BUILD) }
+                AdaptiveDesk(labels.indices.toList(), selected, labels::get, icons::get, { selected = it }) {
+                    if (selected == 0) HomeScreen(
+                        allProjects = recent, onModeChange = { mode = it },
+                        onProjects = {}, onTerminal = { terminal = true }, onResumeProject = {},
+                        executionMode = mode, projectName = "Garden planner", branch = "main",
+                        agentKind = AgentKind.CLAUDE_CODE, modelName = "", onOpenDrawer = {},
+                        onNewProject = {}, onStartPrompt = {},
+                    ) else androidx.compose.material3.Text("Opened ${labels[selected]}")
+                }
+            }
+        }
+        ui.onNodeWithText("Garden planner").assertIsDisplayed()
+        ui.onNode(hasText("Settings") or hasContentDescription("Settings")).assertIsDisplayed()
+        val image = ui.runOnIdle { view.drawToBitmap() }
+        File("build/screens/$name.png").apply { parentFile.mkdirs() }.outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        ui.onNodeWithText("Terminal").performClick()
+        ui.runOnIdle { Assert.assertTrue(terminal) }
+        ui.onNodeWithText("Review my repo").performScrollTo().performClick()
+        ui.onNodeWithText("Review my repository", substring = true).assertExists()
+        ui.onNodeWithContentDescription("Find projects").performClick()
+        ui.onNodeWithText("Find a project").performTextInput("python")
+        ui.onNodeWithText("Weather dashboard").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Star Notes API").performClick()
+        ui.onNodeWithContentDescription("Clear search").performClick()
+        ui.onNodeWithText("Starred").performClick()
+        ui.onNodeWithText("Notes API").assertIsDisplayed()
+        ui.onNodeWithText("Portfolio").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Close finder").performClick()
+        ui.onNodeWithText("Review my repository", substring = true).assertExists()
+        ui.onNodeWithText("Build").performClick()
+        ui.onNodeWithText("Plan").performClick()
+        ui.onNodeWithText("Plan").assertIsDisplayed()
+        ui.onNode(hasText("Agent") or hasContentDescription("Agent")).performClick()
+        ui.onNodeWithText("Opened Agent").assertExists()
+    }
+}

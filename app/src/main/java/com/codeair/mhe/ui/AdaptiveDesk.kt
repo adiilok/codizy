@@ -1,0 +1,111 @@
+package com.codeair.mhe.ui
+
+import android.app.Activity
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+
+@Composable
+internal fun FoldSafeWindow(activity: Activity, content: @Composable () -> Unit) {
+    val layout by remember(activity) { WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity) }
+        .collectAsStateWithLifecycle(null)
+    val hinge = layout?.displayFeatures?.filterIsInstance<FoldingFeature>()?.firstOrNull { it.isSeparating }
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        val vertical = hinge?.orientation == FoldingFeature.Orientation.VERTICAL
+        val bounds = hinge?.bounds
+        val gap = if (bounds == null) 0 else if (vertical)
+            panelInset(constraints.maxWidth, bounds.left, bounds.right)
+        else panelInset(constraints.maxHeight, bounds.top, bounds.bottom)
+        with(LocalDensity.current) {
+            Box(Modifier.fillMaxSize().absolutePadding(
+                left = if (vertical && gap < 0) (-gap).toDp() else 0.dp,
+                right = if (vertical && gap > 0) gap.toDp() else 0.dp,
+                top = if (!vertical && gap < 0) (-gap).toDp() else 0.dp,
+                bottom = if (!vertical && gap > 0) gap.toDp() else 0.dp,
+            )) { content() }
+        }
+    }
+}
+
+@Composable
+internal fun <T> AdaptiveDesk(
+    destinations: List<T>, selected: T, title: (T) -> String, icon: (T) -> ImageVector,
+    select: (T) -> Unit, extra: @Composable ColumnScope.() -> Unit = {}, content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
+        val mode = deskMode(maxWidth.value, maxHeight.value, WindowInsets.ime.getBottom(LocalDensity.current) > 0)
+        val available = maxWidth
+        val expanded = mode == DeskMode.SIDEBAR
+        Row(Modifier.fillMaxSize()) {
+            if (expanded || mode == DeskMode.RAIL) {
+                Column(Modifier.width(if (expanded) 216.dp else 86.dp).fillMaxHeight()
+                    .background(colors.surface).safeDrawingPadding().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (expanded) Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        DeskLogo()
+                        Text("Codizy", Modifier.padding(start = 10.dp), color = colors.onSurface,
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    }
+                    destinations.forEach { item ->
+                        DockItem(title(item), icon(item), item == selected, expanded, Modifier.fillMaxWidth()) { select(item) }
+                    }
+                    if (expanded) extra()
+                }
+                VerticalDivider(color = colors.outlineVariant)
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                if (mode == DeskMode.DOCK) {
+                    HorizontalDivider(color = colors.outlineVariant)
+                    val scroll = rememberScrollState()
+                    val density = LocalDensity.current
+                    val cell = maxOf(52.dp, available / destinations.size)
+                    val compact = cell < 60.dp || density.fontScale > 1.15f
+                    LaunchedEffect(selected, cell, density, available) {
+                        val center = cell * (destinations.indexOf(selected) + .5f) - available / 2
+                        scroll.scrollTo(with(density) { center.roundToPx().coerceAtLeast(0) })
+                    }
+                    Row(Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().horizontalScroll(scroll)) {
+                        destinations.forEach { item ->
+                            DockItem(title(item), icon(item), item == selected, false, Modifier.width(cell).padding(2.dp), compact) { select(item) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DockItem(label: String, icon: ImageVector, active: Boolean, expanded: Boolean, modifier: Modifier, compact: Boolean = false, click: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val tint by androidx.compose.animation.animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant, label = "navigation tint")
+    val item = modifier.heightIn(min = 50.dp).background(if (active) colors.primaryContainer else colors.surface, RoundedCornerShape(16.dp))
+        .selectable(active, role = Role.Tab, onClick = click).padding(vertical = 5.dp)
+    if (expanded) {
+        Row(item.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(icon, null, Modifier.size(21.dp), tint)
+            Text(label, color = tint, style = MaterialTheme.typography.labelLarge)
+        }
+    } else {
+        Column(item, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, if (compact) label else null, Modifier.size(if (compact) 23.dp else 20.dp), tint)
+            if (!compact) Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}

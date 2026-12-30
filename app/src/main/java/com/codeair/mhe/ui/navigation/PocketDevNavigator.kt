@@ -1,0 +1,51 @@
+package com.codeair.mhe.ui.navigation
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * Overlay-screen navigation state for PocketDev (Milestone 1).
+ *
+ * Separates UI navigation from domain operations: this class owns *which*
+ * overlay screen is visible and the transitions between them, while the
+ * screens themselves and the domain logic stay where they are. The navigator
+ * is remembered at the top of [com.codeair.mhe.ui.PocketDevApp] and passed down;
+ * domain actions call [open] instead of
+ * mutating composable-local flags.
+ *
+ * Only one overlay is visible at a time; opening one closes the others.
+ */
+class PocketDevNavigator {
+
+    /** Which overlay screen is currently open, if any. */
+    var openOverlay by mutableStateOf<OverlayScreen?>(null)
+        private set
+
+    /** Back/close handling: returns true if an overlay was open and is now closed. */
+    fun goBack(): Boolean {
+        return if (openOverlay != null) {
+            openOverlay = null
+            true
+        } else {
+            false
+        }
+    }
+
+    fun openDiagnostics() {
+        openOverlay = OverlayScreen.DIAGNOSTICS
+    }
+
+
+    fun closeOverlay() {
+        openOverlay = null
+    }
+
+    // Backward-compatible flag views for existing call sites during migration.
+    val showDiagnosticsScreen: Boolean get() = openOverlay == OverlayScreen.DIAGNOSTICS
+}
+
+/** The full-screen overlay destinations reachable from PocketDev. */
+enum class OverlayScreen {
+    DIAGNOSTICS,
+}

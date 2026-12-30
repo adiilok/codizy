@@ -1,0 +1,50 @@
+{
+  "agy": {
+    "version": "2026.09.1",
+    "file": "codizy-agy-arm64-2026.09.1.tar.zst",
+    "sha256": "a659ab9188956fc4721ca86fb21b5118e0e489f47a5e02ae6b4f2fb423659d78",
+    "sizeBytes": 41870025
+  },
+  "android": {
+    "version": "2026.09.1",
+    "file": "codizy-android-arm64-2026.09.1.tar.zst",
+    "sha256": "01bea058ebcb17416d1eb08c0211b3782da3228eb3c8348eb3719f2d61dd3ec6",
+    "sizeBytes": 569652007
+  },
+  "claude": {
+    "version": "2026.11.1",
+    "file": "codizy-claude-arm64-2026.11.1.tar.zst",
+    "sha256": "26316a6481983e5f42d362b4b6fdfa0441a1c27e9ddc74eb33fd4fcbba4fe3eb",
+    "sizeBytes": 116997995
+  },
+  "core": {
+    "version": "2026.09.5",
+    "file": "codizy-core-arm64-2026.09.5.tar.zst",
+    "sha256": "df0cf7251c74f82d424231e3804114a4ca66b16130eea9abab11e220dc7ac012",
+    "sizeBytes": 72185773
+  },
+  "dsh": {
+    "version": "2026.09.1",
+    "file": "codizy-dsh-arm64-2026.09.1.tar.zst",
+    "sha256": "88e6a23ba74e1cd74a2c923b7e0d6bd78ba4b7e5f8a9b649f12bf4ffe158cce5",
+    "sizeBytes": 27752194
+  },
+  "python": {
+    "version": "2026.09.2",
+    "file": "codizy-python-arm64-2026.09.2.tar.zst",
+    "sha256": "6b3f56f7743fec142bc045db3ea561ee83fe89af87c2799165ef60351164ef85",
+    "sizeBytes": 55419626
+  },
+  "php": {
+    "version": "2026.10.2",
+    "file": "codizy-php-arm64-2026.10.2.tar.zst",
+    "sha256": "0555a71b232c276a84996d204d828e5cd27082c037b24d998ce28514a4d59e08",
+    "sizeBytes": 25480901
+  },
+  "cpp": {
+    "version": "2026.10.1",
+    "file": "codizy-cpp-arm64-2026.10.1.tar.zst",
+    "sha256": "f85111ed9510319c6e9a14131f03964692eb52565a81489946abe582c6d4f073",
+    "sizeBytes": 85471190
+  }
+}
