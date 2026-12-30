@@ -9,6 +9,8 @@ import androidx.core.view.drawToBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.codeair.mhe.model.AgentKind
+import com.codeair.mhe.model.ActivityItem
+import com.codeair.mhe.model.ChatMessage
 import com.codeair.mhe.model.ExecutionMode
 import com.codeair.mhe.model.Project
 import com.codeair.mhe.model.ProviderProfile
@@ -27,6 +29,53 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeskRenderTest {
     @get:Rule val ui = createComposeRule()
+
+    private fun capture(name: String, content: @Composable () -> Unit) {
+        lateinit var view: android.view.View
+        ui.setContent {
+            view = LocalView.current
+            PocketTheme(com.codeair.mhe.ui.theme.AppThemeMode.LIGHT) { content() }
+        }
+        val image = ui.runOnIdle { view.drawToBitmap() }
+        File("build/screens/$name.png").apply { parentFile.mkdirs() }.outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Test @Config(qualifiers = "w390dp-h820dp-notnight-mdpi") fun terminal() {
+        capture("terminal") {
+            TerminalScreen(emptyList(), false, {}, onClear = {}, onToggleTheme = {},
+                themeMode = com.codeair.mhe.ui.theme.AppThemeMode.LIGHT)
+        }
+        ui.onNodeWithText("Codizy Terminal ready", substring = true).assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h320dp-port-notnight-mdpi") fun conversation() {
+        capture("conversation") {
+            androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                androidx.compose.foundation.layout.Column {
+                    MessageBubble(ChatMessage(fromUser = true, text = "How can I check my changes?"), onRunInTerminal = {}, onOpenAttachment = {})
+                    MessageBubble(ChatMessage(fromUser = false, text = "Open Changes to review each file. You can keep the changes or undo them before continuing."), onRunInTerminal = {}, onOpenAttachment = {})
+                }
+            }
+        }
+        ui.onNodeWithContentDescription("Copy response").assertIsDisplayed()
+    }
+
+    @Test fun chatSkipsEmptyActivityAndKeepsRealStepsExpandable() {
+        val greeting = ChatMessage(fromUser = false, text = "", workItems = listOf(ActivityItem("Think", "test thought")))
+        var block by mutableStateOf(greeting)
+        ui.setContent { PocketTheme { WorkBlockCard(block, taskStartedAtMillis = 1L, checkpointSaved = true) } }
+        ui.onNodeWithContentDescription("Expand activity").assertDoesNotExist()
+        ui.onNodeWithText("Checkpoint", substring = true).assertDoesNotExist()
+        ui.onNodeWithText("Done.").assertDoesNotExist()
+        ui.runOnIdle { block = greeting.copy(workItems = greeting.workItems + listOf(
+            ActivityItem("Read completed", "Main.kt"), ActivityItem("Files changed", "Main.kt"))) }
+        ui.onNodeWithText("Checkpoint saved before edits").assertIsDisplayed()
+        ui.onNodeWithText("Activity · 2 steps").performClick()
+        ui.onNodeWithText("Files changed · Main.kt").assertIsDisplayed()
+        ui.onNodeWithText("test thought", substring = true).assertDoesNotExist()
+    }
 
     @Test fun customGatewayPasteValidatesAndSavesSameBase() {
         var validated: ProviderProfile? = null
@@ -81,15 +130,17 @@ class DeskRenderTest {
         }
     }
 
-    @Test @Config(qualifiers = "w360dp-h800dp-night-mdpi") fun phone() = render("phone")
-    @Test @Config(qualifiers = "w320dp-h640dp-night-mdpi") fun cover() = render("cover")
+    @Test @Config(qualifiers = "w360dp-h800dp-notnight-mdpi") fun phone() = render("phone")
+    @Test @Config(qualifiers = "w320dp-h640dp-notnight-mdpi") fun cover() = render("cover")
     @Test @Config(qualifiers = "w800dp-h900dp-notnight-mdpi") fun unfolded() = render("unfolded")
-    @Test @Config(qualifiers = "w1200dp-h800dp-land-night-mdpi") fun tablet() = render("tablet")
+    @Test @Config(qualifiers = "w1200dp-h800dp-land-notnight-mdpi") fun tablet() = render("tablet")
+
+    @Test @Config(qualifiers = "w390dp-h820dp-night-mdpi") fun night() = render("night")
 
     private fun render(name: String) {
-        val icons = listOf(Icons.Default.Home, Icons.Default.Folder, Icons.Default.SmartToy,
-            Icons.Default.Extension, Icons.Default.Bolt, Icons.Default.Settings)
-        val labels = listOf("Home", "Projects", "Agent", "Skills", "Tricks", "Settings")
+        val icons = listOf(Icons.Default.Home, Icons.Default.Folder, Icons.Default.Hub,
+            Icons.Default.Settings, Icons.Default.Extension, Icons.Default.Bolt)
+        val labels = listOf("Home", "Projects", "Agent", "Settings", "Skills", "Tricks")
         var terminal = false
         val recent = listOf("Weather dashboard", "Notes API", "Portfolio").mapIndexed { index, title ->
             Project(name = title, description = "", language = listOf("Kotlin", "Python", "TypeScript")[index], updatedAtMillis = System.currentTimeMillis() - (index + 1) * 3600000L)
@@ -102,7 +153,7 @@ class DeskRenderTest {
                 var mode by remember { mutableStateOf(ExecutionMode.BUILD) }
                 AdaptiveDesk(labels.indices.toList(), selected, labels::get, icons::get, { selected = it }) {
                     if (selected == 0) HomeScreen(
-                        allProjects = recent, onModeChange = { mode = it },
+                        runtimeReady = true, allProjects = recent, onModeChange = { mode = it },
                         onProjects = {}, onTerminal = { terminal = true }, onResumeProject = {},
                         executionMode = mode, projectName = "Garden planner", branch = "main",
                         agentKind = AgentKind.CLAUDE_CODE, modelName = "", onOpenDrawer = {},
@@ -122,6 +173,10 @@ class DeskRenderTest {
         ui.onNodeWithText("Review my repo").performScrollTo().performClick()
         ui.onNodeWithText("Review my repository", substring = true).assertExists()
         ui.onNodeWithContentDescription("Find projects").performClick()
+        if (name == "phone") {
+            val finder = ui.runOnIdle { view.drawToBitmap() }
+            File("build/screens/finder.png").outputStream().use { finder.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
         ui.onNodeWithText("Find a project").performTextInput("python")
         ui.onNodeWithText("Weather dashboard").assertDoesNotExist()
         ui.onNodeWithContentDescription("Star Notes API").performClick()

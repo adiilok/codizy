@@ -431,7 +431,7 @@ fun MoveEntryDialog(
                 onClick = { onConfirm(targetPath, newName) },
                 enabled = newName.isNotBlank() &&
                     (targetPath.trim('/') != entry.path.substringBeforeLast('/', "") || newName != entry.name),
-                colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) {
                 Text(if (entry.isDirectory) "Move folder" else "Move file")
             }

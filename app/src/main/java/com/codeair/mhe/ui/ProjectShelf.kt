@@ -58,7 +58,7 @@ internal fun StarAction(project: Project, stars: ProjectStars) {
     IconButton(onClick = { stars.toggle(project.id) }) {
         Icon(if (saved) Icons.Default.Star else Icons.Outlined.StarBorder,
             if (saved) "Unstar ${project.name}" else "Star ${project.name}", Modifier.size(21.dp),
-            if (saved) Color(0xFFE7A42A) else MaterialTheme.colorScheme.onSurfaceVariant)
+            if (saved) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -86,10 +86,11 @@ internal fun ShelfControls(query: String, order: ShelfOrder, changeQuery: (Strin
 @Composable
 internal fun ShelfRow(project: Project, stars: ProjectStars, open: (Project) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val accent = listOf(colors.primary, Color(0xFF619BEF), Color(0xFF39BBA7), Color(0xFFE78D6B))[project.name.hashCode() and 3]
     Row(Modifier.fillMaxWidth().clickable { open(project) }.padding(start = 14.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Default.Folder, null, Modifier.background(accent.copy(.14f), RoundedCornerShape(12.dp)).padding(10.dp).size(21.dp), accent)
+        Box(Modifier.size(40.dp).background(colors.surfaceVariant, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Text(project.name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
+        }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(project.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOf(project.language, project.defaultBranch, project.formattedUpdatedAt).filter { it.isNotBlank() }.joinToString("  ·  "),

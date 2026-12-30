@@ -1,5 +1,7 @@
 package com.codeair.mhe.ui
 
+import com.codeair.mhe.ui.theme.CalmColors
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -538,11 +540,11 @@ fun TerminalScreen(
                 AppThemeMode.LIGHT -> false
                 AppThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
-            val terminalBg = if (isDark) Color(0xFF090D14) else MaterialTheme.colorScheme.surface
-            val promptGreen = MaterialTheme.colorScheme.onSurface
-            val commandTextColor = if (isDark) Color(0xFFF0F6FC) else MaterialTheme.colorScheme.onSurface
-            val outputTextColor = if (isDark) Color(0xFFC9D1D9) else MaterialTheme.colorScheme.onSurface
-            val emptyStateColor = if (isDark) Color(0xFF8B949E) else MaterialTheme.colorScheme.onSurfaceVariant
+            val terminalBg = CalmColors.TerminalBg
+            val promptGreen = CalmColors.Accent
+            val commandTextColor = CalmColors.TerminalText
+            val outputTextColor = CalmColors.TerminalText
+            val emptyStateColor = CalmColors.TerminalDim
 
             // Console output area
             Surface(
@@ -582,7 +584,7 @@ fun TerminalScreen(
                                             fontFamily = FontFamily.Monospace,
                                             fontSize = 12.sp,
                                             lineHeight = 18.sp,
-                                            color = if (item.exitCode != 0) MaterialTheme.colorScheme.error else outputTextColor,
+                                            color = if (item.exitCode != 0) CalmColors.TerminalError else outputTextColor,
                                             modifier = Modifier.padding(start = 8.dp),
                                         )
                                     }
@@ -1148,7 +1150,7 @@ private fun TerminalLogScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = PocketOrange,
-                        contentColor = Color(0xFF0D0D0D),
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                     modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                     shape = RoundedCornerShape(AstryxRadiusElement),
@@ -1225,8 +1227,8 @@ private fun TerminalKeyMapRow(key: String, description: String, onRun: () -> Uni
 
 @Composable
 private fun TerminalCommandPrompt(promptPath: String, command: String, isDark: Boolean = true) {
-    val promptGreen = MaterialTheme.colorScheme.onSurface
-    val commandColor = if (isDark) Color(0xFFF0F6FC) else MaterialTheme.colorScheme.onSurface
+    val promptGreen = CalmColors.Accent
+    val commandColor = CalmColors.TerminalText
     val promptText = remember(promptPath, command, isDark) {
         buildAnnotatedString {
             withStyle(SpanStyle(color = promptGreen, fontWeight = FontWeight.Bold)) {
@@ -1270,7 +1272,7 @@ fun EmbeddedTerminalPanel(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
         shape = RoundedCornerShape(10.dp),
-        color = Color(0xFF101418),
+        color = CalmColors.TerminalBg,
     ) {
         Column(Modifier.fillMaxWidth()) {
             Row(

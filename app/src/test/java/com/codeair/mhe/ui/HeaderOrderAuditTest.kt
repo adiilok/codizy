@@ -91,7 +91,7 @@ class HeaderOrderAuditTest {
     @Test
     fun `working row has no live or done pill`() {
         val start = pocket.indexOf("private fun LiveClaudeProcess(")
-        val end = pocket.indexOf("private fun WorkBlockCard(", start)
+        val end = pocket.indexOf("fun WorkBlockCard(", start)
         assertTrue(start >= 0 && end > start)
         val segment = pocket.substring(start, end)
         assertTrue(segment.contains("Working for"))

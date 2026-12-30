@@ -1,5 +1,8 @@
 package com.codeair.mhe.ui
 
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Hub
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -74,7 +77,7 @@ import com.codeair.mhe.ui.theme.PocketGreen
 import com.codeair.mhe.ui.theme.PocketOrange
 import kotlinx.coroutines.launch
 
-private val DarkButtonColor = Color(0xFF20242B)
+private val DarkButtonColor = com.codeair.mhe.ui.theme.CalmColors.Ink
 
 /** Dark filled button (HTML `.btn.dark`): charcoal in both themes. */
 @Composable
@@ -127,7 +130,7 @@ fun ProductOnboardingScreen(
         OnboardingTourSlide(
             title = "Welcome to Codizy",
             subtitle = "Your pocket AI coding workspace.",
-            icon = Icons.Default.AutoAwesome,
+            icon = Icons.Default.Forum,
             highlights = listOf(
                 "Chat with AI that writes, runs, and fixes code on your phone",
                 "Preview real apps instantly in the built-in browser",
@@ -271,7 +274,7 @@ fun ProductOnboardingScreen(
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PocketOrange, contentColor = Color.Black,
+                                containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         ) {
                             Text("Get started", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -286,7 +289,7 @@ fun ProductOnboardingScreen(
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PocketOrange, contentColor = Color.Black,
+                                containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         ) {
                             Text("Continue", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -298,7 +301,7 @@ fun ProductOnboardingScreen(
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PocketOrange, contentColor = Color.Black,
+                                containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         ) {
                             Text("Create project", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -451,7 +454,7 @@ private fun OnboardingPermissionRow(
             } else {
                 Button(
                     onClick = onAction,
-                    colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 ) {
                     Text(actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -514,7 +517,7 @@ private fun SetupCompleteSlide() {
                         "On",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF061400),
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         maxLines = 1,
                         softWrap = false,

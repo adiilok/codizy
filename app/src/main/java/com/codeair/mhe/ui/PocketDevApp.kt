@@ -1,5 +1,8 @@
 package com.codeair.mhe.ui
 
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Hub
+
 import android.Manifest
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
@@ -339,6 +342,7 @@ import com.codeair.mhe.workspace.SearchResult
 import com.codeair.mhe.workspace.WorkspaceCheckpoint
 import com.codeair.mhe.ui.theme.PocketBlue
 import com.codeair.mhe.ui.theme.PocketGreen
+import com.codeair.mhe.ui.theme.CalmColors
 import com.codeair.mhe.ui.theme.PocketOrange
 import com.codeair.mhe.ui.theme.AstryxRadiusContainer
 import java.io.ByteArrayInputStream
@@ -368,13 +372,13 @@ private enum class RootScreen(val label: String, val icon: ImageVector) {
     // chat, the home screen); it is not a bottom-bar tab.
     HOME("Home", Icons.Default.Home),
     PROJECTS("Projects", Icons.Default.Folder),
-    AGENT("Agent", Icons.Default.SmartToy),
+    AGENT("Agent", Icons.Default.Hub),
     SKILLS("Skills", Icons.Default.Extension),
     TRICKS("Tricks", Icons.Default.Bolt),
     SETTINGS("Settings", Icons.Default.Settings),
 }
 private enum class WorkspaceTab(val label: String, val icon: ImageVector) {
-    CHAT("Chat", Icons.Default.AutoAwesome),
+    CHAT("Chat", Icons.Default.Forum),
     // Phase 5: mobile command center — running task, interrupted session,
     // queued prompts, recent session history in one place.
     COMMAND("Command", Icons.Default.Dashboard),
@@ -1279,32 +1283,32 @@ private data class DevStackVisuals(
 private fun getDevStackVisuals(stack: DevStack): DevStackVisuals = when (stack) {
     DevStack.WEB -> DevStackVisuals(
         icon = Icons.Default.Language,
-        accentColor = Color(0xFF38BDF8),
+        accentColor = CalmColors.Muted,
         tag = "HTML · CSS · JS · TS",
     )
     DevStack.PYTHON -> DevStackVisuals(
         icon = Icons.Default.Terminal,
-        accentColor = Color(0xFFFBBF24),
+        accentColor = CalmColors.Muted,
         tag = "python3 + pip + venv",
     )
     DevStack.ANDROID -> DevStackVisuals(
         icon = Icons.Default.Android,
-        accentColor = Color(0xFF4ADE80),
+        accentColor = CalmColors.Muted,
         tag = "OpenJDK build tools",
     )
     DevStack.CPP -> DevStackVisuals(
         icon = Icons.Default.Memory,
-        accentColor = Color(0xFFA78BFA),
+        accentColor = CalmColors.Muted,
         tag = "gcc + g++ + cmake",
     )
     DevStack.PHP -> DevStackVisuals(
         icon = Icons.Default.Dns,
-        accentColor = Color(0xFF818CF8),
+        accentColor = CalmColors.Muted,
         tag = "php-cli + Composer",
     )
     DevStack.BROWSER -> DevStackVisuals(
         icon = Icons.Default.Language,
-        accentColor = Color(0xFF60A5FA),
+        accentColor = CalmColors.Muted,
         tag = "Chromix + Puppeteer",
     )
 }
@@ -1710,13 +1714,6 @@ private fun AgentChoiceRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = when (agent) {
-        AgentKind.CLAUDE_CODE -> Color(0xFFD97757)
-        AgentKind.DEEPSEEK_HARNESS -> Color(0xFF4D6BFE)
-        AgentKind.ANTIGRAVITY -> Color(0xFF4285F4)
-        AgentKind.CODEX -> Color(0xFF7C3AED)
-        AgentKind.CUSTOM -> Color(0xFF9C6BFF)
-    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1725,30 +1722,8 @@ private fun AgentChoiceRow(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(accent.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
-                .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(10.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            val agentIcon = when (agent) {
-                AgentKind.CLAUDE_CODE -> R.drawable.ic_agent_claude
-                AgentKind.DEEPSEEK_HARNESS -> R.drawable.ic_agent_deepseek
-                AgentKind.ANTIGRAVITY -> R.drawable.ic_agent_antigravity
-                AgentKind.CODEX -> R.drawable.ic_agent_codex
-                AgentKind.CUSTOM -> null
-            }
-            if (agentIcon != null) {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(id = agentIcon),
-                    contentDescription = agent.title,
-                    modifier = Modifier.size(24.dp),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                )
-            } else {
-                Icon(Icons.Default.Code, agent.title, tint = accent, modifier = Modifier.size(20.dp))
-            }
+        Box(Modifier.size(36.dp).background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) {
+            Text(agent.title.take(1), fontWeight = FontWeight.Bold, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
         }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
@@ -2194,7 +2169,7 @@ private fun WorkspaceLaunchExperience(state: AppUiState) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Default.AutoAwesome,
+                        Icons.Default.Forum,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(27.dp),
@@ -2705,7 +2680,7 @@ private fun HeaderPageTitle(title: String, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier.padding(end = 6.dp), contentAlignment = Alignment.CenterStart) {
         val maxWidthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
         val fontSize = remember(title, maxWidthPx) {
-            val baseSize = 18f
+            val baseSize = if (title == "Codizy") 27f else 17f
             val measured = textMeasurer.measure(
                 text = title,
                 style = TextStyle(fontSize = baseSize.sp, fontWeight = FontWeight.SemiBold),
@@ -2719,7 +2694,10 @@ private fun HeaderPageTitle(title: String, modifier: Modifier = Modifier) {
                 (baseSize * maxWidthPx / measured).coerceAtLeast(6f).sp
             }
         }
-        Text(
+        if (title == "Codizy") Row(verticalAlignment = Alignment.Bottom) {
+            Text(title, fontWeight = FontWeight.Bold, fontSize = fontSize, maxLines = 1)
+            Box(Modifier.padding(start = 3.dp, bottom = 5.dp).size(6.dp).background(CalmColors.Accent, CircleShape))
+        } else Text(
             text = title,
             fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
@@ -2782,12 +2760,12 @@ private fun CodizyDrawer(
             }
             DrawerNavItem("Home", Icons.Default.Home, currentScreen == RootScreen.HOME) { onNavigate(RootScreen.HOME); onClose() }
             DrawerNavItem("Projects", Icons.Default.Folder, currentScreen == RootScreen.PROJECTS) { onNavigate(RootScreen.PROJECTS); onClose() }
-            DrawerNavItem("Agents", Icons.Default.SmartToy, currentScreen == RootScreen.AGENT) { onNavigate(RootScreen.AGENT); onClose() }
+            DrawerNavItem("Agents", Icons.Default.Hub, currentScreen == RootScreen.AGENT) { onNavigate(RootScreen.AGENT); onClose() }
             DrawerNavItem("Skills", Icons.Default.Extension, currentScreen == RootScreen.SKILLS) { onNavigate(RootScreen.SKILLS); onClose() }
             DrawerNavItem("Terminal", Icons.Default.Terminal, false) { onOpenTerminal(); onClose() }
             DrawerNavItem("GitHub", Icons.Default.Code, false) { onOpenGitHub(); onClose() }
             DrawerNavItem("Settings", Icons.Default.Settings, currentScreen == RootScreen.SETTINGS) { onNavigate(RootScreen.SETTINGS); onClose() }
-            DrawerNavItem("Meta bridge", Icons.Default.SmartToy, false) { onOpenMetaBridge(); onClose() }
+            DrawerNavItem("Meta bridge", Icons.Default.Hub, false) { onOpenMetaBridge(); onClose() }
             DrawerNavItem("My Tricks", Icons.Default.Bolt, currentScreen == RootScreen.TRICKS, badge = tricks.size.toString(), subtitle = "${tricks.size} tricks built") { onNavigate(RootScreen.TRICKS); onClose() }
             if (recents.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -2844,11 +2822,11 @@ private fun CodizyDrawer(
                     ) {
                         Text("Daily hours", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                         Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
-                            Text("IN", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
+                            Text("IN", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
                         }
                         Spacer(Modifier.width(6.dp))
                         Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
-                            Text(dailyHoursText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
+                            Text(dailyHoursText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
                         }
                     }
                     Row(
@@ -2879,7 +2857,7 @@ private fun CodizyDrawer(
                                         weekDayLetters[index],
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (done) Color(0xFF241107) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (done) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -3023,7 +3001,7 @@ private fun RootScreenHost(
             )
         }
         val homeDraft = rememberSaveable { mutableStateOf("") }
-        AdaptiveDesk(RootScreen.entries, screen, { it.label }, { it.icon }, onSelectScreen, extra = {
+        AdaptiveDesk(listOf(RootScreen.HOME, RootScreen.PROJECTS, RootScreen.AGENT, RootScreen.SETTINGS, RootScreen.SKILLS, RootScreen.TRICKS), screen, { it.label }, { it.icon }, onSelectScreen, extra = {
             HorizontalDivider(Modifier.padding(12.dp))
             Text("PROJECTS", Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -3043,6 +3021,7 @@ private fun RootScreenHost(
                 // active project.
                 RootScreen.HOME -> HomeScreen(
                     draft = homeDraft,
+                    runtimeReady = state.startupStage == StartupStage.READY,
                     allProjects = state.projects,
                     activeId = state.activeProject?.id,
                     onModeChange = viewModel::setExecutionMode,
@@ -3690,18 +3669,7 @@ private fun ProviderChoiceRow(
     note: String? = null,
     onClick: () -> Unit,
 ) {
-    val accent = when (provider) {
-        ProviderKind.CLAUDE -> Color(0xFFD97757)
-        ProviderKind.ANTHROPIC -> Color(0xFFE7A26D)
-        ProviderKind.LLM_ROUTER -> Color(0xFF5B8DEF)
-        ProviderKind.DEEPSEEK -> Color(0xFF4D6BFE)
-        ProviderKind.KIMI -> Color(0xFF8B7CF6)
-        ProviderKind.OPENCODE_ZEN -> Color(0xFF22C55E)
-        ProviderKind.NVIDIA_NIM -> Color(0xFF76B900)
-        ProviderKind.OPENAI -> Color(0xFF10A37F)
-        ProviderKind.CUSTOM -> PocketOrange
-    }
-
+    val accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -3723,7 +3691,7 @@ private fun ProviderChoiceRow(
                     ProviderKind.LLM_ROUTER -> Icons.Default.Hub
                     ProviderKind.NVIDIA_NIM -> Icons.Default.Memory
                     ProviderKind.OPENCODE_ZEN -> Icons.Default.Terminal
-                    else -> Icons.Default.AutoAwesome
+                    else -> Icons.Default.Forum
                 },
                 provider.title,
                 tint = accent,
@@ -4213,15 +4181,15 @@ private fun ClaudeSubscriptionCredentialsStep(
  * so every primary CTA sets these explicitly instead of the default. */
 @Composable
 private fun pocketCtaColors() = ButtonDefaults.buttonColors(
-    containerColor = PocketOrange,
-    contentColor = Color(0xFF241107),
+    containerColor = MaterialTheme.colorScheme.primary,
+    contentColor = MaterialTheme.colorScheme.onPrimary,
 )
 
 /** Dark filled button (HTML `.btn.dark`): charcoal in both themes. */
 @Composable
 private fun pocketDarkButtonColors() = ButtonDefaults.buttonColors(
-    containerColor = Color(0xFF20242B),
-    contentColor = Color.White,
+    containerColor = MaterialTheme.colorScheme.secondary,
+    contentColor = MaterialTheme.colorScheme.onSecondary,
 )
 
 /**
@@ -4288,6 +4256,7 @@ internal fun projectSubScreenParent(sub: ProjectSubScreen): ProjectSubScreen? = 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreen(
+    runtimeReady: Boolean = false,
     draft: androidx.compose.runtime.MutableState<String> = rememberSaveable { mutableStateOf("") },
     allProjects: List<Project> = emptyList(),
     activeId: String? = null,
@@ -4362,23 +4331,23 @@ internal fun HomeScreen(
         },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
                 modifier = Modifier.weight(1f).widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("Workspace", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.headlineMedium,
-                    letterSpacing = (-1).sp, fontWeight = FontWeight.Bold)
-                LaunchDesk(projectName, branch, onResumeProject, onProjects, onTerminal, onNewProject) { suggestion ->
+                Text("Local-first AI development on your phone.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                RuntimeStrip(runtimeReady, onTerminal)
+                LaunchDesk(projectName, branch, onResumeProject, onProjects, onNewChat, onNewProject) { suggestion ->
                     prompt = suggestion
                     focus.requestFocus()
                 }
                 if (recentProjects.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Recent projects", Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        TextButton(onClick = onProjects) { Text("View all") }
+                        TextButton(onClick = onProjects) { Text("View all", color = MaterialTheme.colorScheme.onSurface) }
                     }
                     Surface(shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, colors.outlineVariant)) {
                         Column {
@@ -4393,7 +4362,7 @@ internal fun HomeScreen(
             }
             Row(Modifier.widthIn(max = 960.dp).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).clickable(onClick = onAgent).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AutoAwesome, null, Modifier.size(17.dp), colors.primary)
+                    Icon(Icons.Default.Forum, null, Modifier.size(17.dp), colors.onSurfaceVariant)
                     Text(listOf(agentKind.title, modelName).filter { it.isNotBlank() }.distinct().joinToString("  ·  "),
                         Modifier.padding(start = 8.dp).weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
@@ -4472,7 +4441,7 @@ internal fun HomeScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .background(
-                                    color = if (homeCanSend) colors.primary else colors.primaryContainer,
+                                    color = if (homeCanSend) colors.secondary else colors.surfaceVariant,
                                     shape = CircleShape,
                                 ),
                             contentAlignment = Alignment.Center,
@@ -4480,7 +4449,7 @@ internal fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.ArrowUpward,
                                 contentDescription = "Send",
-                                tint = if (homeCanSend) colors.onPrimary else colors.onPrimaryContainer,
+                                tint = if (homeCanSend) colors.onSecondary else colors.onSurfaceVariant,
                                 modifier = Modifier.size(19.dp),
                             )
                         }
@@ -7115,7 +7084,7 @@ private fun ChatSwitcherDialog(
                             color = if (chat.id == activeChatId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         ) {
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Forum, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(chat.title, fontWeight = if (chat.id == activeChatId) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -7154,7 +7123,7 @@ private fun ChatSwitcherDialog(
                                 }
                                 if (chat.id == activeChatId && pendingApproval) {
                                     Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
-                                        Text("1 approval", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
+                                        Text("1 approval", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
                                     }
                                 } else if (chat.id == activeChatId) {
                                     Icon(Icons.Default.Check, "Current", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
@@ -8885,7 +8854,7 @@ private fun ChatTab(
                                     .size(36.dp)
                                     .background(
                                         // Artifact: the send button is the green accent.
-                                        color = if (canSend) PocketOrange else MaterialTheme.colorScheme.surfaceVariant,
+                                        color = if (canSend) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceVariant,
                                         shape = CircleShape,
                                     ),
                                 contentAlignment = Alignment.Center,
@@ -8893,7 +8862,7 @@ private fun ChatTab(
                                 Icon(
                                     imageVector = Icons.Default.ArrowUpward,
                                     contentDescription = if (isRunning) "Queue prompt" else "Send",
-                                    tint = if (canSend) Color(0xFF241107) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    tint = if (canSend) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.size(19.dp),
                                 )
                             }
@@ -9160,7 +9129,7 @@ private fun ModeExplanationCard(
 private fun ModeSegOption(label: String, active: Boolean, onClick: () -> Unit) {
     if (active) {
         Surface(shape = RoundedCornerShape(16.dp), color = PocketOrange, onClick = onClick) {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF241107), maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
         }
     } else {
         TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)) {
@@ -9194,7 +9163,8 @@ private fun LiveClaudeProcess(
     thinkingActive: Boolean,
     workflowRuns: List<com.codeair.mhe.network.GitHubWorkflowRun> = emptyList(),
 ) {
-    val elapsedSeconds = if (processItems.isEmpty() && startedAtMillis != null) {
+    val visible = remember(processItems) { visibleActivity(processItems) }
+    val elapsedSeconds = if (visible.isEmpty() && startedAtMillis != null) {
         rememberLiveElapsedSeconds(startedAtMillis).toLong()
     } else {
         startedAtMillis?.let { ((System.currentTimeMillis() - it) / 1000L).coerceAtLeast(0) } ?: 0L
@@ -9226,8 +9196,7 @@ private fun LiveClaudeProcess(
             )
         }
         ClaudeActivityDisclosure(
-            items = processItems,
-            headline = activityHeadline(processItems, elapsedSeconds, thinkingActive),
+            items = visible,
             isRunning = isRunning,
             workflowDetail = workflowDetail,
         )
@@ -9235,44 +9204,30 @@ private fun LiveClaudeProcess(
 }
 
 @Composable
-private fun WorkBlockCard(
+internal fun WorkBlockCard(
     message: ChatMessage,
     workflowRuns: List<com.codeair.mhe.network.GitHubWorkflowRun> = emptyList(),
     taskStartedAtMillis: Long? = null,
     checkpointSaved: Boolean = false,
 ) {
-    val seconds = (message.workedMillis / 1_000L).coerceAtLeast(1L)
-    val lastTitle = message.workItems.lastOrNull()?.title.orEmpty()
+    val items = remember(message.workItems) { visibleActivity(message.workItems) }
+    val lastTitle = items.lastOrNull()?.title.orEmpty()
     val isStopped = lastTitle.startsWith("Task stopped", ignoreCase = true)
     // Gap fix (home 1.14): the run this task started, if it passed.
-    val taskRun = latestWorkflowRunForTask(workflowRuns, taskStartedAtMillis)
+    val currentTask = taskStartedAtMillis != null && message.createdAt.toEpochMilli() >= taskStartedAtMillis
+    val taskRun = if (currentTask) latestWorkflowRunForTask(workflowRuns, taskStartedAtMillis) else null
+    if (items.isEmpty() && taskRun == null) return
     Column {
         ClaudeActivityDisclosure(
-            items = message.workItems,
-            headline = activityHeadline(message.workItems, seconds, message.workItems.isEmpty()),
+            items = items,
             workflowDetail = taskRun?.let {
                 val elapsed = workflowRunElapsed(it)
                 "Workflow run ${it.runNumber} ${it.conclusion ?: it.status}" + if (elapsed != null) " in $elapsed" else ""
             },
         )
-        if (!isStopped) {
+        if (currentTask && !isStopped && checkpointSaved && items.any { it.title == "Files changed" }) {
             Text(
-                "Done.",
-                modifier = Modifier.padding(start = 29.dp),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Text(
-            text = if (isStopped) "Task stopped · Worked for ${formatDuration(seconds)}" else "Task completed · Worked for ${formatDuration(seconds)}",
-            modifier = Modifier.padding(start = 29.dp, bottom = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp,
-        )
-        if (!isStopped && checkpointSaved) {
-            Text(
-                "Checkpoint saved before the edit. You can restore it any time from Checkpoints.",
+                "Checkpoint saved before edits",
                 modifier = Modifier.padding(start = 29.dp, end = 8.dp, bottom = 6.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
@@ -9307,51 +9262,29 @@ private fun WorkBlockCard(
 @Composable
 private fun ClaudeActivityDisclosure(
     items: List<ActivityItem>,
-    headline: String,
     isRunning: Boolean = false,
     workflowDetail: String? = null,
 ) {
     var expandedItems by rememberSaveable { mutableStateOf(emptyList<Int>()) }
-    // Gap fix (home 1.11-1.13): the trace also shows synthesized summary
-    // rows derived from the real steps — the Thought row, the Ran tools
-    // count with the real tool names, and the repo files actually read.
-    // All four rows always render; a missing source shows a pending state
-    // instead of hiding the row.
+    var showSteps by rememberSaveable { mutableStateOf(false) }
     val displayItems = remember(items, workflowDetail) {
-        val summary = summarizeLiveTrace(items)
-        val extra = mutableListOf<ActivityItem>()
-        extra += ActivityItem("Thought", summary.thought ?: "Waiting for the agent to think…")
-        if (summary.tools.isNotEmpty()) {
-            val suffix = if (summary.allToolsCompleted) "All completed without errors."
-            else "Some steps did not complete — see the steps above."
-            extra += ActivityItem(
-                "Ran tools",
-                "${summary.tools.size} tools — ${summary.tools.joinToString(", ")}. $suffix",
-            )
-        } else {
-            extra += ActivityItem("Ran tools", "No tools run yet")
-        }
-        if (summary.readFiles.isNotEmpty()) {
-            extra += ActivityItem("Read repo files", summary.readFiles.joinToString(", "))
-        } else {
-            extra += ActivityItem("Read repo files", "No repo files read yet")
-        }
-        extra += ActivityItem("Ran GitHub workflow", workflowDetail ?: "No workflow run started yet")
-        items + extra
+        if (workflowDetail == null) items else items + ActivityItem("GitHub workflow", workflowDetail)
     }
+    if (displayItems.isEmpty()) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
-        if (displayItems.isEmpty()) {
+        val group = !isRunning && displayItems.size > 1 && displayItems.all {
+            it.isComplete && !it.title.contains("failed", true) && !it.title.startsWith("Task stopped", true)
+        }
+        if (group) {
             ActivitySummaryRow(
                 item = null,
-                text = headline,
-                expanded = 0 in expandedItems,
-                showProgress = isRunning,
-                onToggle = {
-                    expandedItems = if (0 in expandedItems) expandedItems - 0 else expandedItems + 0
-                },
+                text = "Activity · ${displayItems.size} steps",
+                expanded = showSteps,
+                showProgress = false,
+                onToggle = { showSteps = !showSteps },
             )
-            if (0 in expandedItems) ActivityExpandedDetail(null, "Reviewing the request and planning the next action.")
-        } else {
+        }
+        if (!group || showSteps) {
             displayItems.forEachIndexed { index, item ->
                 val summaryText = remember(item) { compactActivityText(item) }
                 ActivitySummaryRow(
@@ -9534,7 +9467,7 @@ private fun ActivitySummaryRow(
 }
 
 private fun activityIcon(item: ActivityItem?): ImageVector {
-    if (item == null) return Icons.Default.AutoAwesome
+    if (item == null) return Icons.Default.Forum
     val task = item.title
         .removePrefix("Running ")
         .removeSuffix(" completed")
@@ -9548,7 +9481,7 @@ private fun activityIcon(item: ActivityItem?): ImageVector {
         task.equals("Glob", ignoreCase = true) ||
             task.equals("Grep", ignoreCase = true) -> Icons.Default.Search
         task.contains("file", ignoreCase = true) -> Icons.Default.Description
-        else -> Icons.Default.AutoAwesome
+        else -> Icons.Default.Forum
     }
 }
 
@@ -9583,14 +9516,6 @@ private fun activityDetail(item: ActivityItem): String {
         return "Reviewed the request and planned the next action"
     }
     return item.detail.ifBlank { item.title }
-}
-
-private fun activityHeadline(items: List<ActivityItem>, seconds: Long, thinking: Boolean): String {
-    val latest = items.lastOrNull()
-    if (latest == null) return "Think · Analyzing the request · ${formatDuration(seconds)}"
-    if (thinking && latest.title == "Think") return "Thought · ${latest.detail.replace(Regex("\\s+"), " ").trim().take(120)} · ${formatDuration(seconds)}"
-    val detail = latest.detail.replace(Regex("\\s+"), " ").trim().ifBlank { latest.title }
-    return "${activityName(latest)} · ${detail.take(100)} · ${formatDuration(seconds)}"
 }
 
 private fun activityName(item: ActivityItem): String = when (item.title) {
@@ -9640,7 +9565,7 @@ private fun formatDuration(totalSeconds: Long): String = when {
 private const val MAX_STREAMING_DISPLAY_CHARS = 30_000
 
 @Composable
-private fun MessageBubble(
+internal fun MessageBubble(
     message: ChatMessage,
     isStreaming: Boolean = false,
     onRunInTerminal: (String) -> Unit,
@@ -9690,10 +9615,10 @@ private fun MessageBubble(
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         Surface(
-            // User and AI bubbles share one style: same surface, same text.
-            color = MaterialTheme.colorScheme.surface,
+            color = if (message.fromUser) MaterialTheme.colorScheme.secondary else Color.Transparent,
+            contentColor = if (message.fromUser) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onBackground,
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(if (message.fromUser) .82f else .92f),
+            modifier = Modifier.fillMaxWidth(if (message.fromUser) .82f else 1f),
         ) {
             Column(Modifier.padding(top = 12.dp, bottom = 10.dp)) {
                 val hugeText = message.text.length > 100000
@@ -9720,7 +9645,7 @@ private fun MessageBubble(
                     MarkdownText(
                         markdown = if (roadmapOnly) roadmapIntro else displayText,
                         modifier = Modifier.padding(start = 14.dp, end = 44.dp),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         onOpenUri = fileLinkHandler,
                     )
                 } else SelectionContainer {
@@ -9728,7 +9653,7 @@ private fun MessageBubble(
                         MarkdownText(
                             markdown = message.text,
                             modifier = Modifier.padding(start = 14.dp, end = 44.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = androidx.compose.material3.LocalContentColor.current,
                             onOpenUri = fileLinkHandler,
                         )
                     } else if (isStreaming) {
@@ -9740,14 +9665,14 @@ private fun MessageBubble(
                         Text(
                             text = streamDisplayText,
                             modifier = Modifier.padding(start = 14.dp, end = 44.dp),
-                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                            color = androidx.compose.material3.LocalContentColor.current,
                         )
                     } else {
                         MarkdownText(
                             markdown = if (roadmapOnly) roadmapIntro else message.text,
                             modifier = Modifier.padding(start = 14.dp, end = 44.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = androidx.compose.material3.LocalContentColor.current,
                             onRunCode = onRunInTerminal,
                             onOpenUri = fileLinkHandler,
                         )
@@ -9772,7 +9697,7 @@ private fun MessageBubble(
                         Icon(
                             imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
                             contentDescription = if (message.fromUser) "Copy prompt" else "Copy response",
-                            tint = if (copied) MaterialTheme.colorScheme.primary
+                            tint = if (message.fromUser) MaterialTheme.colorScheme.onSecondary else if (copied) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(15.dp),
                         )
@@ -9889,7 +9814,7 @@ private fun ApprovalBanner(
                 Spacer(Modifier.width(8.dp))
                 Text("Approval needed", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                 Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
-                    Text("1", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                    Text("1", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
             }
             Text(
@@ -10203,14 +10128,15 @@ private fun DiffLineRow(line: DiffLine) {
     // Medium: diff colors were hardcoded dark-only values — a dark
     // island in light mode. Theme containers are the same hues with
     // a designed pairing for each theme.
+    val lightDiff = MaterialTheme.colorScheme.surface == CalmColors.Surface
     val background = when (line.type) {
-        DiffLineType.ADDITION -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-        DiffLineType.DELETION -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+        DiffLineType.ADDITION -> if (lightDiff) CalmColors.DiffAddBg else MaterialTheme.colorScheme.tertiaryContainer
+        DiffLineType.DELETION -> if (lightDiff) CalmColors.DiffDelBg else MaterialTheme.colorScheme.errorContainer
         else -> Color.Transparent
     }
     val foreground = when (line.type) {
-        DiffLineType.ADDITION -> MaterialTheme.colorScheme.onTertiaryContainer
-        DiffLineType.DELETION -> MaterialTheme.colorScheme.onErrorContainer
+        DiffLineType.ADDITION -> if (lightDiff) CalmColors.DiffAddText else MaterialTheme.colorScheme.onTertiaryContainer
+        DiffLineType.DELETION -> if (lightDiff) CalmColors.DiffDelText else MaterialTheme.colorScheme.onErrorContainer
         DiffLineType.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
         DiffLineType.CONTEXT -> MaterialTheme.colorScheme.onSurface
     }

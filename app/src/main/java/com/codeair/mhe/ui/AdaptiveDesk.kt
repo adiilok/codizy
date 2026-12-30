@@ -1,6 +1,8 @@
 package com.codeair.mhe.ui
 
 import android.app.Activity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -15,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
@@ -72,17 +75,24 @@ internal fun <T> AdaptiveDesk(
                 Box(Modifier.weight(1f).fillMaxWidth()) { content() }
                 if (mode == DeskMode.DOCK) {
                     HorizontalDivider(color = colors.outlineVariant)
-                    val scroll = rememberScrollState()
-                    val density = LocalDensity.current
-                    val cell = maxOf(52.dp, available / destinations.size)
-                    val compact = cell < 60.dp || density.fontScale > 1.15f
-                    LaunchedEffect(selected, cell, density, available) {
-                        val center = cell * (destinations.indexOf(selected) + .5f) - available / 2
-                        scroll.scrollTo(with(density) { center.roundToPx().coerceAtLeast(0) })
-                    }
-                    Row(Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().horizontalScroll(scroll)) {
-                        destinations.forEach { item ->
-                            DockItem(title(item), icon(item), item == selected, false, Modifier.width(cell).padding(2.dp), compact) { select(item) }
+                    val overflow = if (destinations.size > 5) destinations.drop(4) else emptyList()
+                    val direct = if (overflow.isEmpty()) destinations else destinations.take(4)
+                    val compact = available < 310.dp || LocalDensity.current.fontScale > 1.15f
+                    Row(Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding()) {
+                        direct.forEach { item ->
+                            DockItem(title(item), icon(item), item == selected, false, Modifier.weight(1f), compact) { select(item) }
+                        }
+                        if (overflow.isNotEmpty()) {
+                            var open by remember { mutableStateOf(false) }
+                            Box(Modifier.weight(1f)) {
+                                DockItem("More", Icons.Default.MoreHoriz, selected in overflow, false, Modifier.fillMaxWidth(), compact) { open = true }
+                                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                                    overflow.forEach { item ->
+                                        DropdownMenuItem(text = { Text(title(item)) }, leadingIcon = { Icon(icon(item), null) },
+                                            onClick = { open = false; select(item) })
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -94,18 +104,18 @@ internal fun <T> AdaptiveDesk(
 @Composable
 private fun DockItem(label: String, icon: ImageVector, active: Boolean, expanded: Boolean, modifier: Modifier, compact: Boolean = false, click: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val tint by androidx.compose.animation.animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant, label = "navigation tint")
-    val item = modifier.heightIn(min = 50.dp).background(if (active) colors.primaryContainer else colors.surface, RoundedCornerShape(16.dp))
+    val tint by androidx.compose.animation.animateColorAsState(if (active) com.codeair.mhe.ui.theme.CalmColors.Accent else colors.onSurfaceVariant, label = "navigation tint")
+    val item = modifier.heightIn(min = 50.dp).background(if (active && expanded) colors.primaryContainer else colors.surface, RoundedCornerShape(16.dp))
         .selectable(active, role = Role.Tab, onClick = click).padding(vertical = 5.dp)
     if (expanded) {
         Row(item.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, null, Modifier.size(21.dp), tint)
-            Text(label, color = tint, style = MaterialTheme.typography.labelLarge)
+            Text(label, color = if (active) colors.onSurface else colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
         }
     } else {
         Column(item, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(icon, if (compact) label else null, Modifier.size(if (compact) 23.dp else 20.dp), tint)
-            if (!compact) Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!compact) Text(label, color = if (active) colors.onSurface else colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

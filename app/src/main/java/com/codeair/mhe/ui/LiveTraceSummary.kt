@@ -4,6 +4,11 @@ import com.codeair.mhe.model.ActivityItem
 import com.codeair.mhe.network.GitHubWorkflowRun
 import java.time.Instant
 
+internal fun visibleActivity(items: List<ActivityItem>): List<ActivityItem> = items.filterNot {
+    it.title.equals("Think", true) || it.title.equals("Thought", true) ||
+        (it.title == "Task completed" && it.isComplete)
+}
+
 /**
  * Pure derivations for the Home live trace and the drawer, so the UI only
  * renders what the run really did: the agent's thought text, the distinct

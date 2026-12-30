@@ -239,7 +239,7 @@ private fun AgentDriveBanner(tabLabel: String, onTakeOver: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                imageVector = Icons.Default.SmartToy,
+                imageVector = Icons.Default.Hub,
                 contentDescription = null,
                 tint = PocketOrange,
                 modifier = Modifier.size(22.dp),
@@ -261,7 +261,7 @@ private fun AgentDriveBanner(tabLabel: String, onTakeOver: () -> Unit) {
             }
             Button(
                 onClick = onTakeOver,
-                colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 Text("Take over", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1004,7 +1004,7 @@ fun PreviewTab(
                                     DropdownMenuItem(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                                                Icon(Icons.Default.Forum, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                                                 Text("Inspect UI with AI")
                                             }
                                         },
@@ -1877,7 +1877,7 @@ fun PreviewTab(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 ) {
-                    Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
+                    Icon(Icons.Default.Forum, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Ask AI")
                 }
@@ -1889,7 +1889,7 @@ fun PreviewTab(
             },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.Forum, null, tint = MaterialTheme.colorScheme.primary)
                     Text("AI Visual Debugger", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             },
@@ -2073,7 +2073,7 @@ private fun BrowserTabsScreen(
         }
         Button(
             onClick = onNewTab,
-            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))

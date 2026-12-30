@@ -163,7 +163,7 @@ fun SmartNotificationsScreen(
                                 Button(
                                     onClick = onOpenRun,
                                     shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                 ) {
                                     Text("Open run", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }

@@ -2375,7 +2375,7 @@ private fun GeneralPickerRow(label: String, subtitle: String, value: String?, on
                 // plain text + chevron.
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = Color(0xFF2A2A2A),
+                    color = com.codeair.mhe.ui.theme.CalmColors.Ink,
                 ) {
                     Text(
                         it,
@@ -2729,7 +2729,7 @@ private fun AppUpdateChannelSection(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = onInstallAppUpdate,
-                            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(if (appUpdateStatus == AppUpdateStatus.AVAILABLE) "Update now" else "Install update", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
@@ -2739,7 +2739,7 @@ private fun AppUpdateChannelSection(
                         // system notification.
                         Button(
                             onClick = { expanded = false },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = com.codeair.mhe.ui.theme.CalmColors.Ink, contentColor = Color.White),
                         ) {
                             Text("Later", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
@@ -3001,7 +3001,7 @@ private fun AccountSectionContent(
                     // full-width button.
                     Button(
                         onClick = { viewModel.showEditName(true) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = com.codeair.mhe.ui.theme.CalmColors.Ink, contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     ) {
                         Text("Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
@@ -3216,7 +3216,7 @@ private fun AccountSectionContent(
             Button(
                 onClick = onNavigateToAuth,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) {
                 Text("Sign in", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }

@@ -333,7 +333,7 @@ private fun TrickStreakScreen(
         Box(
             modifier = Modifier.fillMaxWidth()
                 .background(
-                    brush = Brush.linearGradient(listOf(Color(0xFFFF9A3D), Color(0xFFF79009))),
+                    color = com.codeair.mhe.ui.theme.CalmColors.AccentText,
                     shape = RoundedCornerShape(20.dp),
                 )
                 .padding(20.dp),
@@ -377,14 +377,14 @@ private fun TrickStreakScreen(
         LinearProgressIndicator(
             progress = { (tricksBuilt / 25f).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFFF79009),
+            color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
         Button(
             onClick = onContinue,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         ) {
             Text("Continue", maxLines = 1, softWrap = false)
         }
@@ -830,7 +830,7 @@ private fun TricksListScreen(
                     onClick = onBuild,
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(vertical = 12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 ) {
                     Text("New trick", maxLines = 1, softWrap = false)
                 }
@@ -1126,7 +1126,7 @@ private fun TrickDetailScreen(
                         onClick = onRun,
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                     ) {
                         Text("Run trick", maxLines = 1, softWrap = false)
                     }
@@ -1465,7 +1465,7 @@ private fun BuildTrickScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(vertical = 12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 ) {
                     Text(submitLabel, maxLines = 1, softWrap = false)
                 }

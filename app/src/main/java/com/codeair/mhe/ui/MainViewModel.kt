@@ -291,7 +291,7 @@ data class AppUiState(
     val showAppTour: Boolean = false,
     val provider: ProviderProfile = ProviderProfile(ProviderKind.ANTHROPIC),
     val activeApiKeyName: String? = null,
-    val themeMode: com.codeair.mhe.ui.theme.AppThemeMode = com.codeair.mhe.ui.theme.AppThemeMode.DARK,
+    val themeMode: com.codeair.mhe.ui.theme.AppThemeMode = com.codeair.mhe.ui.theme.AppThemeMode.LIGHT,
     val apiPingStatus: ApiPingStatus = ApiPingStatus.IDLE,
     val apiPingMessage: String? = null,
     val projects: List<Project> = emptyList(),
@@ -801,7 +801,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             geminiApiKeySaved = geminiApiStore.hasApiKey(),
             geminiApiModel = geminiApiStore.apiModel,
             themeMode = runCatching { com.codeair.mhe.ui.theme.AppThemeMode.valueOf(preferences.themeMode.uppercase()) }
-                .getOrDefault(com.codeair.mhe.ui.theme.AppThemeMode.DARK),
+                .getOrDefault(com.codeair.mhe.ui.theme.AppThemeMode.LIGHT),
             projects = initialProjects,
             activeProject = initialActiveProject,
             // Launch always lands on Home: the last project stays set (so

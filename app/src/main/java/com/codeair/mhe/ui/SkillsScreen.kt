@@ -95,22 +95,22 @@ private fun templateDisplayName(slug: String): String = slug.split("-").joinToSt
 
 @Composable
 private fun pocketCtaColors() = ButtonDefaults.buttonColors(
-    containerColor = PocketOrange,
-    contentColor = Color.Black,
+    containerColor = MaterialTheme.colorScheme.primary,
+    contentColor = MaterialTheme.colorScheme.onPrimary,
 )
 
 /** HTML `.btn.dark` (#1e1e1e, white text): Cancel, Restart, Start server, Remove. */
 @Composable
 private fun darkButtonColors() = ButtonDefaults.buttonColors(
-    containerColor = Color(0xFF1E1E1E),
+    containerColor = com.codeair.mhe.ui.theme.CalmColors.Ink,
     contentColor = Color.White,
 )
 
 /** HTML `.btn.red` (#2a1010 fill, #ff5252 text): Stop. */
 @Composable
 private fun redButtonColors() = ButtonDefaults.buttonColors(
-    containerColor = Color(0xFF2A1010),
-    contentColor = Color(0xFFFF5252),
+    containerColor = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
 )
 
 

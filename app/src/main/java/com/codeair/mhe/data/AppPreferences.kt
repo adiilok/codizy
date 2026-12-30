@@ -236,7 +236,7 @@ class AppPreferences(private val context: Context) {
         set(value) { preferences.edit().putString("dsh_version", value).commit() }
 
     var themeMode: String
-        get() = preferences.getString("theme_mode", "dark") ?: "dark"
+        get() = preferences.getString("theme_mode", "light") ?: "light"
         set(value) { preferences.edit().putString("theme_mode", value).commit() }
 
     var legacySeededCredentialRemoved: Boolean

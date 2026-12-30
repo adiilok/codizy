@@ -1,5 +1,8 @@
 package com.codeair.mhe.ui
 
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Hub
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -667,7 +670,7 @@ fun AgentScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Forum, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Discover models", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
@@ -993,7 +996,7 @@ fun AgentScreen(
                                             enabled = state.agentInstalling == null,
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = PocketOrange,
-                                                contentColor = Color(0xFF0D0D0D),
+                                                contentColor = Color.White,
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
@@ -1083,7 +1086,7 @@ fun AgentScreen(
                                             onClick = { onSelectAgent(viewedAgent) },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = PocketOrange,
-                                                contentColor = Color(0xFF0D0D0D),
+                                                contentColor = Color.White,
                                             ),
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
@@ -1689,7 +1692,7 @@ private fun AgentAntigravityCard(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    Icons.Default.AutoAwesome,
+                                    Icons.Default.Forum,
                                     contentDescription = null,
                                     tint = PocketOrange,
                                     modifier = Modifier.size(16.dp),
@@ -2234,7 +2237,7 @@ private fun AgentProviderCard(
                 }
 
                 PremiumSummaryRow(
-                    icon = Icons.Default.AutoAwesome,
+                    icon = Icons.Default.Forum,
                     title = "AI model",
                     subtitle = model.ifBlank { "Select or type a model ID" },
                     expanded = false,

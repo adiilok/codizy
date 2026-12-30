@@ -250,7 +250,7 @@ fun MetaAutomationDialog(
                                 Button(
                                     onClick = { viewModel.answer(draft) },
                                     enabled = !state.busy,
-                                    colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                     modifier = Modifier.weight(1f),
                                 ) { Text(if (state.isLastQuestion) "Finish setup" else "Next", maxLines = 1, softWrap = false) }
                             }
@@ -306,7 +306,7 @@ fun MetaAutomationDialog(
                         Button(
                             onClick = { viewModel.runGoLive() },
                             enabled = !state.busy && !state.goLiveRunning,
-                            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(if (state.goLiveRunning) "Going live…" else "Go live", maxLines = 1, softWrap = false) }
                         Spacer(Modifier.height(8.dp))
@@ -337,14 +337,14 @@ fun MetaAutomationDialog(
                         Button(
                             onClick = { state.loginUrl?.let(onOpenLoginPage) },
                             enabled = state.loginUrl != null,
-                            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("Open login", maxLines = 1, softWrap = false) }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = { viewModel.continueAfterLogin() },
                             enabled = !state.busy,
-                            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("Continue", maxLines = 1, softWrap = false) }
                     }
@@ -410,7 +410,7 @@ fun MetaAutomationDialog(
                         Spacer(Modifier.height(16.dp))
                         Button(
                             onClick = { viewModel.tryAgain() },
-                            colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("Try again", maxLines = 1, softWrap = false) }
                     }
@@ -441,13 +441,13 @@ private fun BridgeControlsRow(
             Button(
                 onClick = { viewModel.install() },
                 enabled = state.phase == MetaAutomationPhase.NOT_INSTALLED && !state.busy,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = com.codeair.mhe.ui.theme.CalmColors.Ink, contentColor = Color.White),
                 modifier = Modifier.weight(1f),
             ) { Text("Install", maxLines = 1, softWrap = false) }
             Button(
                 onClick = { viewModel.start() },
                 enabled = state.phase == MetaAutomationPhase.READY && !state.busy,
-                colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 modifier = Modifier.weight(1f),
             ) { Text("Start", maxLines = 1, softWrap = false) }
             Button(
@@ -483,7 +483,7 @@ private fun LoginRefreshRow(onRefresh: () -> Unit) {
         }
         Button(
             onClick = onRefresh,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = com.codeair.mhe.ui.theme.CalmColors.Ink, contentColor = Color.White),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         ) { Text("Refresh", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
     }
