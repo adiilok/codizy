@@ -51,6 +51,8 @@ class DeskRenderTest {
         ui.onNode(hasSetTextAction()).performTextInput("keep this draft")
         for (next in listOf(800, 550, 360)) {
             ui.runOnIdle { width = next }
+            if (next != 360) ui.onNodeWithText("Resume").assertIsDisplayed()
+            else ui.onNodeWithText("CONTINUE SESSION").assertIsDisplayed()
             ui.onNodeWithText("keep this draft").assertIsDisplayed()
             ui.onNodeWithContentDescription("Send").assertIsDisplayed()
             ui.onNode(hasText("Settings") or hasContentDescription("Settings")).assertIsDisplayed()

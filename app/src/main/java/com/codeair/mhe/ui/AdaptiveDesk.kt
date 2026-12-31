@@ -44,6 +44,9 @@ internal fun FoldSafeWindow(activity: Activity, content: @Composable () -> Unit)
     }
 }
 
+// A separating hinge can leave a short pane inside a tall Android window.
+internal val LocalCompactDesk = compositionLocalOf<Boolean?> { null }
+
 @Composable
 internal fun <T> AdaptiveDesk(
     destinations: List<T>, selected: T, title: (T) -> String, icon: (T) -> ImageVector,
@@ -53,10 +56,11 @@ internal fun <T> AdaptiveDesk(
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
         val mode = deskMode(maxWidth.value, maxHeight.value, WindowInsets.ime.getBottom(LocalDensity.current) > 0)
         val available = maxWidth
+        val compactHeight = maxHeight < 440.dp
         val expanded = mode == DeskMode.SIDEBAR
         Row(Modifier.fillMaxSize()) {
             if (expanded || mode == DeskMode.RAIL) {
-                val shortRail = !expanded && this@BoxWithConstraints.maxHeight < 440.dp
+                val shortRail = !expanded && compactHeight
                 Column(Modifier.width(if (expanded) 216.dp else if (shortRail) 60.dp else 86.dp).fillMaxHeight()
                     .background(colors.surface).systemBarsPadding().verticalScroll(rememberScrollState())
                     .padding(horizontal = 6.dp, vertical = if (shortRail) 2.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (shortRail) 0.dp else 4.dp)) {
@@ -73,7 +77,9 @@ internal fun <T> AdaptiveDesk(
                 VerticalDivider(color = colors.outlineVariant)
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    CompositionLocalProvider(LocalCompactDesk provides compactHeight, content = content)
+                }
                 if (mode == DeskMode.DOCK) {
                     HorizontalDivider(color = colors.outlineVariant)
                     val overflow = if (destinations.size > 5) destinations.drop(4) else emptyList()

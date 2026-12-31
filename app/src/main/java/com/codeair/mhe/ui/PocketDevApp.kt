@@ -4279,7 +4279,7 @@ internal fun HomeScreen(
     onOpenSettings: () -> Unit = {},
 ) {
     var prompt by draft
-    val shortWindow = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440
+    val shortWindow = LocalCompactDesk.current ?: (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440)
     val compactTyping = shortWindow && WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     var showYouTubeBrief by rememberSaveable { mutableStateOf(false) }
@@ -7921,7 +7921,7 @@ private fun ChatTab(
     var inputFocused by remember { mutableStateOf(false) }
     var inputLineCount by remember { mutableStateOf(1) }
     var inputSectionHeight by remember { mutableStateOf(0.dp) }
-    val shortChat = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440
+    val shortChat = LocalCompactDesk.current ?: (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 440)
     val density = LocalDensity.current
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     var toolsMenuHeightPx by remember { mutableStateOf(0) }
@@ -8516,7 +8516,7 @@ private fun ChatTab(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                     ) {
-                        Column(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().heightIn(max = if (shortChat) 96.dp else 220.dp).verticalScroll(rememberScrollState())) {
                             Text(
                                 "Skills",
                                 Modifier.padding(start = 14.dp, top = 10.dp, bottom = 5.dp),
@@ -8565,7 +8565,7 @@ private fun ChatTab(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                     ) {
-                        Column(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().heightIn(max = if (shortChat) 96.dp else 220.dp).verticalScroll(rememberScrollState())) {
                             Text(
                                 "Mention a file",
                                 Modifier.padding(start = 14.dp, top = 10.dp, bottom = 5.dp),
