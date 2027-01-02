@@ -67,6 +67,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
@@ -158,11 +160,28 @@ fun TerminalScreen(
         subScreen = TerminalSubScreen.TERMINAL
     }
     var stopElapsedSeconds by remember { mutableStateOf(0L) }
-    var commandInput by remember { mutableStateOf(TextFieldValue()) }
-    var undoStack by remember { mutableStateOf(emptyList<TextFieldValue>()) }
+    // Only restore shell drafts in the same session. Interactive stdin may
+    // contain a password and must never be restored as a shell command.
+    val runningNow by rememberUpdatedState(isRunning)
+    val draftSaver = remember(activeSessionId) {
+        listSaver<TextFieldValue, Any>(
+            save = { value ->
+                if (runningNow || value.text.length > 16384) emptyList()
+                else listOf(activeSessionId.orEmpty(), value.text, value.selection.start, value.selection.end)
+            },
+            restore = { saved ->
+                if (runningNow || saved[0] != activeSessionId.orEmpty()) null
+                else TextFieldValue(saved[1] as String, TextRange(saved[2] as Int, saved[3] as Int))
+            },
+        )
+    }
+    var commandInput by rememberSaveable(activeSessionId, isRunning, stateSaver = draftSaver) {
+        mutableStateOf(TextFieldValue())
+    }
+    var undoStack by remember(activeSessionId, isRunning) { mutableStateOf(emptyList<TextFieldValue>()) }
     var commandHistory by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var historyIndex by rememberSaveable { mutableStateOf(-1) }
-    var escClearedBuffer by rememberSaveable { mutableStateOf("") }
+    var escClearedBuffer by remember(activeSessionId, isRunning) { mutableStateOf("") }
     var altActive by rememberSaveable { mutableStateOf(false) }
     var ctrlActive by rememberSaveable { mutableStateOf(false) }
     val terminalScrollState = rememberScrollState()
@@ -642,8 +661,8 @@ fun TerminalScreen(
                                 }
                                 if (ctrlActive && next.text.length > commandInput.text.length) {
                                     val inserted = next.text.substring(
-                                        commandInput.selection.start.coerceAtMost(next.text.length),
-                                        next.selection.end.coerceAtMost(next.text.length),
+                                        commandInput.selection.min.coerceAtMost(next.selection.end),
+                                        next.selection.end,
                                     )
                                     if (inserted.any { it.equals('c', ignoreCase = true) }) {
                                         if (isRunning) {

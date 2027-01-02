@@ -34,6 +34,34 @@ import org.robolectric.annotation.GraphicsMode
 class DeskRenderTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test @Config(qualifiers = "w800dp-h360dp-land-notnight-mdpi")
+    fun terminalRestoresDraftWithoutExecutingIt() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(ui)
+        val submitted = mutableListOf<String>()
+        var running by mutableStateOf(false)
+        var session by mutableStateOf("one")
+        restore.setContent {
+            PocketTheme {
+                TerminalScreen(emptyList(), running, { submitted.add(it) }, onClear = {}, onToggleTheme = {}, activeSessionId = session,
+                    themeMode = com.codeair.mhe.ui.theme.AppThemeMode.LIGHT)
+            }
+        }
+        ui.onNode(hasSetTextAction()).performTextInput("git status")
+        restore.emulateSavedInstanceStateRestore()
+        ui.onNode(hasSetTextAction()).assertTextContains("git status", substring = true)
+        ui.runOnIdle { Assert.assertTrue(submitted.isEmpty()) }
+        ui.onNode(hasSetTextAction()).performImeAction()
+        ui.runOnIdle { Assert.assertEquals(listOf("git status"), submitted) }
+        ui.runOnIdle { running = true }
+        ui.onNode(hasSetTextAction()).performTextInput("interactive input")
+        restore.emulateSavedInstanceStateRestore()
+        ui.onNode(hasSetTextAction()).assertTextEquals("")
+        ui.runOnIdle { running = false }
+        ui.onNode(hasSetTextAction()).performTextInput("first session draft")
+        ui.runOnIdle { session = "two" }
+        ui.onNode(hasSetTextAction()).assert(!hasText("first session draft", substring = true))
+    }
+
     @Test @Config(qualifiers = "w840dp-h860dp-notnight-mdpi") fun resizeKeepsDraftAndNavigation() {
         var width by mutableIntStateOf(360)
         ui.setContent {
